@@ -1,5 +1,9 @@
 # Changelog
 
+## Song search and lyric clips
+- Added opt-in MusicBrainz recording search for private non-commercial development, with cancellation, busy handling and bounded caching.
+- Added automatic restoration of supplied words by recording ID, custom ranges, section selection, lyric offset and a microphone visualization during singing.
+
 ## Recorder-first home
 - Search the tab’s songbook from home and load a timed lyric excerpt.
 - Added local lyric previews, adjustable text, manual line changes and optional timestamp sync on home.

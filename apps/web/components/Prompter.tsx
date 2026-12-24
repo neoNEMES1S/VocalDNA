@@ -106,7 +106,7 @@ export function Prompter({ lines, cue }: { lines: string[]; cue?: number }) {
       </label>
       <p dir="auto">{lines[index - 1]}</p>
       <div dir="auto" style={{ fontSize: size }} aria-live="polite">
-        {index < 0 ? "…" : lines[index]}
+        <span key={index}>{index < 0 ? "…" : lines[index]}</span>
       </div>
       <p dir="auto">{lines[index + 1]}</p>
       <div className="actions justify-center">

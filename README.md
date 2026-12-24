@@ -11,11 +11,17 @@ npm run dev
 
 Open [VocalDNA](http://localhost:3000) and press **Start recording** for a 30-second freestyle take. The gear opens recording options, Explore, language and theme settings. Use localhost or HTTPS. Stay on the recording tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving the recorder during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search accepts authorized material in a tab-only songbook. The separate demo catalogue contains no music or lyrics.
 
+## Find a recording
+
+On the home page, open the magnifying glass. Search the songbook locally or check **Send search text to MusicBrainz** to search real titles and artists. The latter is an opt-in [non-commercial metadata lookup](https://musicbrainz.org/doc/MusicBrainz_API/FAQ). Select a version, then use **+ Add lyrics** to supply authorized words. Reopening the same MusicBrainz recording during this home-page visit restores its words. Different versions remain separate. Clear them in **Edit lyrics** or leave the page.
+
+The server adapter is available in `npm run dev`. Set `VD_MUSICBRAINZ=0` before starting to disable it. A private, non-commercial server build can opt in with `VD_MUSICBRAINZ=1 npm run build`. Regular production and static phone builds disable online lookup. No API key is required. This feature does not supply streaming audio, lyrics, melody references or singing-language inference.
+
 ## Sing with on-screen lyrics
 
 Use the magnifying glass next to **+ Add lyrics** to search your tab’s songbook. Select a song or press Enter on a single match to load 30 seconds of timed lyrics starting at its first line. **Manage songbook** lets you add authorized songs.
 
-Select **+ Add lyrics** on the home recorder. Paste original or authorized words, one line per row, confirm permission and choose **Show lyrics**. Use Previous and Next for plain text. For auto-scroll, prefix each line with its increasing time within the clip, such as `[00:05]`. The timer follows recording and pauses with it. The home recorder keeps words for retakes until you clear them, leave the page or reload. There is no online lyrics lookup.
+Select **+ Add lyrics** on the home recorder. Paste original or authorized words, one line per row, confirm permission and choose **Show lyrics**. Use Previous and Next for plain text. For auto-scroll, prefix each line with its increasing time within the clip, such as `[00:05]`. The timer follows recording and pauses with it. The home recorder keeps words for retakes until you clear them, leave the page or reload. Expand **Choose lines or section** to change the duration, select lines or use your own timed sections. Adjust lyric offset to shift the highlighted line. The recorder uses supplied timestamps only. No third-party lyrics are downloaded.
 
 ## Device review and optional services
 

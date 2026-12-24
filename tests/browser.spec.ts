@@ -544,6 +544,60 @@ test("@chromiumMic cancel during decode never resurrects a take", async ({
   await expect(page.getByText("Start recording")).toBeVisible();
   await expect(page.locator("audio")).toHaveCount(0);
 });
+test("optional metadata search protects local queries and handles busy responses", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Search songs for lyrics").click();
+  const consent = page.getByLabel(/Send search text/);
+  test.skip(
+    !(await consent.count()),
+    "Non-commercial metadata lookup disabled",
+  );
+  const requests: string[] = [];
+  await page.route("**/api/recordings", (route) => {
+    requests.push(route.request().postData() || "");
+    return route.fulfill({
+      status: requests.length === 1 ? 503 : 200,
+      json:
+        requests.length === 1
+          ? { retry: 1 }
+          : {
+              items: [
+                {
+                  id: "012345",
+                  title: "शीर्षक",
+                  artist: "Test artist",
+                  version: "Test version",
+                  language: "hin",
+                },
+              ],
+            },
+    });
+  });
+  await page.getByLabel("Song name").fill("private");
+  await page.waitForTimeout(650);
+  expect(requests).toHaveLength(0);
+  await page.getByLabel("Song name").fill("शीर्षक");
+  await consent.check();
+  await expect(page.getByText(/Retrying/)).toBeVisible();
+  await page.getByRole("button", { name: /Test artist/ }).click();
+  expect(requests).toEqual(Array(2).fill(JSON.stringify({ query: "शीर्षक" })));
+  await expect(page.locator("h1")).toContainText("Test artist");
+  await expect(
+    page.getByText(/Lyrics unavailable for this title/),
+  ).toBeVisible();
+  await expect(page.locator(".prompter")).toHaveCount(0);
+  await page.getByText("+ Add lyrics").click();
+  await page.getByLabel("Lyrics", { exact: true }).fill("Line one\nLine two");
+  await page.getByRole("dialog").getByRole("checkbox").check();
+  await page.getByText("Show lyrics").click();
+  await page.getByLabel("Search songs for lyrics").click();
+  await consent.check();
+  await page.getByLabel("Song name").fill("शीर्षक");
+  await page.getByRole("button", { name: /Test artist/ }).click();
+  await expect(page.locator(".prompter [aria-live]")).toHaveText("Line one");
+});
 test("authorized library, explicit sections and private removal", async ({
   page,
 }) => {
@@ -565,6 +619,15 @@ test("authorized library, explicit sections and private removal", async ({
   await page.getByLabel("Song name").press("Enter");
   await expect(page.locator(".prompter [aria-live]")).toHaveText("One");
   await expect(page.locator(".prompter")).toContainText("Two");
+  await page.getByText(/Choose lines or section/).click();
+  await page.getByLabel("Duration").selectOption("15");
+  await page.getByLabel("First line").selectOption("1");
+  await expect(page.locator(".prompter [aria-live]")).toHaveText("Two");
+  await page.getByRole("button", { name: "Hook", exact: true }).click();
+  await expect(page.locator(".prompter [aria-live]")).toHaveText("One");
+  await expect(page.getByLabel("Duration")).toHaveValue("35");
+  await fits(page);
+  await page.getByText(/Choose lines or section/).click();
   await page.getByLabel("Search songs for lyrics").click();
   await page.getByRole("link", { name: "Manage songbook" }).click();
   await page.getByLabel("Search songbook").fill("collection");

@@ -1,5 +1,9 @@
 # Implementation decisions
 
+## Non-commercial metadata review
+- Use MusicBrainz only for recording metadata in development or an explicitly enabled private server build. Keep the static phone archive offline for catalogue access. Isolate the proxy from the proposed authenticated API.
+- Restore authorized text by exact recording ID during a home visit. Title similarity cannot establish lyric rights, timing, edition or language. No external lyric or backing provider is enabled. Existing pitch, range, sustained-note analysis and coaching remain local. Timing comparisons remain unavailable without reference data.
+
 ## 2026-12-24 · P0
 - Follow CODEX_START_PROMPT for the first review gate. Include enough P1 recording and local analysis to test a complete guest journey. Defer server endpoints, storage, authentication, licensed content and model adapters. The proposed v1 API is unchanged. No database migration or environment variables are needed.
 - Use a single Next.js application under apps/web with npm at the root, React context for one volatile take, Tailwind and CSS container queries. The palette comes from design/design-tokens.json. Fontsource serves the two Latin typefaces locally. Native script coverage relies on system fonts.

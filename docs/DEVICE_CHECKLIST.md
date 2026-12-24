@@ -21,6 +21,7 @@ Use your own voice in a quiet place. Stop if uncomfortable. Share only pass/fail
 |---|---|---|
 | Open / and /studio/ over HTTPS. No initial microphone permission. | Pending | Pending |
 | Check Start recording and privacy fit without scrolling. Record a 30-second take from home and retake in place. Open Studio via the gear. | Pending | Pending |
+| Check local songbook search and a named section, line range, offset and duration on home. Static review excludes MusicBrainz. | Pending | Pending |
 | Add authorized words on home. Check manual line changes and text size. Try timestamped lines, pause and resume, then retake and clear lyrics. | Pending | Pending |
 | Deny microphone, check the error, then allow it explicitly and retry. | Pending | Pending |
 | Choose input if available. Verify countdown and that a live level changes with sound. | Pending | Pending |
