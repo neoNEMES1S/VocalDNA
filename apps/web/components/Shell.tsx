@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import type { Song, Selection } from "../library";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
@@ -42,16 +43,19 @@ function preference(key: string, value?: string) {
   }
 }
 export default function Shell({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
+  const path = usePathname().replace(/\/$/, "") || "/";
   const [locale, setLocale] = useState<Locale>("en");
   const [choice, setChoice] = useState("");
   const [light, setLight] = useState(false);
   const [take, save] = useState<Take | null>(null);
+  const [library, storeSongs] = useState<Song[]>([]);
+  const [selection, selectSong] = useState<Selection | null>(null);
   const [history, remember] = useState<Summary[]>([]);
   const [mode, setMode] = useState<Mode>(modes[2]);
   const [prompt, setPrompt] = useState("");
   const [demo, setDemo] = useState(false);
   function choose(m: Mode, p = "") {
+    selectSong(null);
     setMode(m);
     setPrompt(p);
   }
@@ -85,6 +89,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <NextIntlClientProvider locale={locale} messages={t} timeZone="UTC">
       <Session.Provider
         value={{
+          library,
+          storeSongs,
+          selection,
+          selectSong,
           history,
           remember,
           take,
@@ -98,7 +106,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       >
         <div
           className={"app " + (light ? "light" : "")}
-          dir={locale === "ur" ? "rtl" : "ltr"}
+          dir={locale === "ur" || locale === "ar" ? "rtl" : "ltr"}
         >
           <div className="shell">
             <nav lang={locale} aria-label="Main">

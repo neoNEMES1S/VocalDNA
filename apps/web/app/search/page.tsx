@@ -1,4 +1,5 @@
 "use client";
+import Library from "../../components/Library";
 import Link from "next/link";
 import { useState } from "react";
 import { Search, ArrowUpRight } from "lucide-react";
@@ -14,9 +15,10 @@ export default function SearchPage() {
   return (
     <>
       <h1>Find your favourite song.</h1>
+      {!enabled && <Library />}
       {!enabled ? (
         <section className="panel">
-          <h2>Song search is unavailable</h2>
+          <h2>Online catalogue unavailable</h2>
           <p>{capabilities.catalogue.reason}</p>
           <div className="actions">
             <Link

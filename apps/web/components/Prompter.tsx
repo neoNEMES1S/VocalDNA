@@ -88,8 +88,9 @@ export function LyricsEditor({
     </details>
   );
 }
-export function Prompter({ lines }: { lines: string[] }) {
-  const [index, move] = useState(0);
+export function Prompter({ lines, cue }: { lines: string[]; cue?: number }) {
+  const [manual, move] = useState<number | null>(null);
+  const index = manual ?? cue ?? 0;
   const [size, resize] = useState(24);
   return (
     <section className="prompter">
@@ -105,14 +106,22 @@ export function Prompter({ lines }: { lines: string[] }) {
       </label>
       <p dir="auto">{lines[index - 1]}</p>
       <div dir="auto" style={{ fontSize: size }} aria-live="polite">
-        {lines[index]}
+        {index < 0 ? "…" : lines[index]}
       </div>
       <p dir="auto">{lines[index + 1]}</p>
       <div className="actions justify-center">
-        <button disabled={!index} onClick={() => move(index - 1)}>
+        <button disabled={index <= 0} onClick={() => move(index - 1)}>
           Previous
         </button>
         {index + 1} / {lines.length}
+        {cue !== undefined && (
+          <button
+            aria-pressed={manual === null}
+            onClick={() => move(manual === null ? Math.max(0, index) : null)}
+          >
+            Auto-scroll
+          </button>
+        )}
         <button
           disabled={index === lines.length - 1}
           onClick={() => move(index + 1)}

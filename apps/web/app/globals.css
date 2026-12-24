@@ -874,3 +874,74 @@ button:disabled {
 .studio .field {
   justify-content: center;
 }
+.library,
+.studio h2,
+.settings button {
+  overflow-wrap: anywhere;
+}
+.library .settings {
+  margin: 14px 0 0;
+  max-width: none;
+}
+.entry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 14px;
+}
+.library label:not(.searchbar) {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-block: 8px;
+}
+.library input:not([type="checkbox"], [type="search"]),
+.library select {
+  background: var(--raised);
+  display: block;
+  padding: 10px 14px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 16px;
+  margin-top: 6px;
+}
+.library input[type="checkbox"] {
+  vertical-align: middle;
+  margin-inline-end: 8px;
+}
+.library fieldset {
+  min-width: 0;
+}
+.library form {
+  padding-bottom: 16px;
+}
+.library .actions {
+  margin-top: 0;
+}
+.studio .settings h3 {
+  margin-top: 14px;
+}
+.studio .settings .pill {
+  margin-block: 8px;
+}
+@container (max-width:480px) {
+  .entry {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 639px) {
+  nav a:not(.brand) span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: center;
+  }
+}
+@container (max-width:440px) {
+  .hero .pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

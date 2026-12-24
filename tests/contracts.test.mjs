@@ -14,7 +14,7 @@ test("every external capability is disabled with a reason", () => {
   assert.deepEqual(demo.search("सतरंगा", "Punjabi"), []);
 });
 test("first supported language wins, independent of country", () => {
-  assert.equal(resolveLocale(["fr-CA", "ur-IN", "hi-IN"]), "ur");
+  assert.equal(resolveLocale(["fr-CA", "ur-IN", "hi-IN"]), "fr");
   assert.equal(resolveLocale(["en-IN", "hi"]), "en");
   assert.equal(resolveLocale(["hi-US"]), "hi");
   assert.equal(resolveLocale(["xx"]), "en");

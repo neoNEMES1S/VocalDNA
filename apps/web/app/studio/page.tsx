@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Segment } from "../../components/Segment";
 import { Mic, Square } from "lucide-react";
 import { Capture, type Phase } from "../../audio/capture";
 import { steps } from "../../audio/insights";
@@ -11,12 +12,13 @@ import { LyricsEditor, Prompter } from "../../components/Prompter";
 import Visualizer from "../../components/Visualizer";
 
 export default function Studio() {
-  const { mode, choose, prompt, take, save } = useSession();
+  const { selection, mode, choose, prompt, take, save } = useSession();
   const [device, setDevice] = useState("");
   const [language, setLanguage] = useState("Unspecified");
   const [exercise, setExercise] = useState(false);
-  const guided = mode === modes[0] && exercise;
+  const guided = !selection && mode === modes[0] && exercise;
   const [lines, setLines] = useState<string[]>([]);
+  const [elapsed, position] = useState(0);
   const [seconds, timer] = useState(0);
   const [duration, limit] = useState(30);
   const [status, phase] = useState<Phase>("Ready");
@@ -28,6 +30,7 @@ export default function Studio() {
     current.current = null;
     setLines([]);
     phase("Ready");
+    position(0);
     timer(0);
     meter(null);
     message(error);
@@ -55,6 +58,7 @@ export default function Studio() {
     const recording = new Capture({
       status: phase,
       timer,
+      position,
       meter,
       fail: reset,
       done(blob, report, error) {
@@ -72,7 +76,11 @@ export default function Studio() {
       },
     });
     current.current = recording;
-    void recording.begin(guided ? 15 : duration, device);
+    void recording.begin(
+      selection ? selection.end - selection.start : guided ? 15 : duration,
+      device,
+      selection ?? undefined,
+    );
   }
   const ready = status === "Ready";
   const active = status === "Recording" || status === "Paused";
@@ -121,7 +129,8 @@ export default function Studio() {
                     "Try humming, speaking or singing in any language.",
                   ][modes.indexOf(mode)]}
               </p>
-              {mode === modes[0] && (
+              {selection && <Segment selection={selection} />}
+              {!selection && mode === modes[0] && (
                 <label className="field">
                   <input
                     type="checkbox"
@@ -134,7 +143,7 @@ export default function Studio() {
                   15-second range exercise
                 </label>
               )}
-              {guided ? (
+              {selection ? null : guided ? (
                 <p>
                   Hold a comfortable low note twice, then a comfortable higher
                   note twice. Follow the four cues. Avoid extremes and stop if
@@ -156,7 +165,7 @@ export default function Studio() {
                 </label>
               )}
               <Inputs {...{ device, setDevice, language, setLanguage }} />
-              {mode === modes[0] && !guided && (
+              {!selection && mode === modes[0] && !guided && (
                 <LyricsEditor setLines={setLines} />
               )}
               <p>
@@ -166,13 +175,27 @@ export default function Studio() {
             </>
           ) : (
             <h2>
-              {mode} · {guided ? 15 : duration}s
+              {selection?.song.title ?? mode} ·{" "}
+              {selection
+                ? selection.end - selection.start
+                : guided
+                  ? 15
+                  : duration}
+              s
             </h2>
           )}
           {guided && active && (
             <h2 aria-live="polite">
               {steps[Math.min(3, Math.floor(seconds / 3.75))]}
             </h2>
+          )}
+          {active && selection && selection.song.cues.length > 0 && (
+            <Prompter
+              lines={selection.song.cues.map((c) => c.text)}
+              cue={selection.song.cues.findLastIndex(
+                (c) => c.time <= elapsed + selection.start,
+              )}
+            />
           )}
           {!ready && lines.length > 0 && <Prompter lines={lines} />}
           {error && <p role="alert">{error}</p>}

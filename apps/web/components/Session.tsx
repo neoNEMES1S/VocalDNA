@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { Song, Selection } from "../library";
 import type { Mode } from "../data";
 import type { Report } from "../audio/dsp";
 export type Summary = { id: string; mode: Mode; guided: boolean } & NonNullable<
@@ -14,6 +15,10 @@ export type Take = {
   error?: string;
 };
 export const Session = createContext<{
+  library: Song[];
+  storeSongs: (songs: Song[]) => void;
+  selection: Selection | null;
+  selectSong: (s: Selection | null) => void;
   take: Take | null;
   history: Summary[];
   remember: (history: Summary[]) => void;

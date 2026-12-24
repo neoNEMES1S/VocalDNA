@@ -1,3 +1,4 @@
+import type { Selection } from "../library";
 import { rate, type Report } from "./dsp";
 
 export type Phase =
@@ -9,6 +10,7 @@ export type Phase =
   | "Processing";
 type Events = {
   status: (state: Phase) => void;
+  position: (seconds: number) => void;
   timer: (seconds: number) => void;
   meter: (node: AnalyserNode | null) => void;
   fail: (message: string) => void;
@@ -16,6 +18,19 @@ type Events = {
 };
 
 export class Capture {
+  private backing?: AudioBufferSourceNode;
+  private buffer?: AudioBuffer;
+  private trackStart = 0;
+  private play() {
+    if (!this.context || !this.buffer) return;
+    const source = this.context.createBufferSource();
+    source.buffer = this.buffer;
+    const volume = this.context.createGain();
+    volume.gain.value = 0.45;
+    source.connect(volume).connect(this.context.destination);
+    source.start(0, this.trackStart + this.elapsed / 1000);
+    this.backing = source;
+  }
   private stream?: MediaStream;
   private context?: AudioContext;
   private recorder?: MediaRecorder;
@@ -31,6 +46,9 @@ export class Capture {
   }
   private release() {
     window.clearInterval(this.ticker);
+    this.backing?.stop();
+    this.backing = undefined;
+    this.buffer = undefined;
     this.stream?.getTracks().forEach((t) => {
       t.onmute = null;
       t.onended = null;
@@ -53,7 +71,7 @@ export class Capture {
     this.cancel();
     this.events.fail(message);
   }
-  async begin(seconds: number, device = "") {
+  async begin(seconds: number, device = "", selection?: Selection) {
     if (
       !window.isSecureContext ||
       !navigator.mediaDevices?.getUserMedia ||
@@ -69,6 +87,23 @@ export class Capture {
     try {
       this.context = new AudioContext();
       const resumed = this.context.resume().catch(() => undefined);
+      if (selection?.play && selection.song.backing) {
+        try {
+          const decoded = await this.context.decodeAudioData(
+            await selection.song.backing.arrayBuffer(),
+          );
+          if (this.cancelled) return;
+          if (decoded.duration < selection.end || decoded.duration > 601)
+            throw Error();
+          this.buffer = decoded;
+          this.trackStart = selection.start;
+        } catch {
+          this.fail(
+            "Could not decode this backing file. Try a different file or turn off playback.",
+          );
+          return;
+        }
+      }
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 1,
@@ -121,6 +156,7 @@ export class Capture {
         if (!this.started) {
           try {
             recorder.start();
+            this.play();
           } catch {
             this.fail("Could not start recording. Try another browser.");
             return;
@@ -130,6 +166,7 @@ export class Capture {
         }
         if (recorder.state !== "recording") return;
         const time = (this.elapsed + now - this.started) / 1000;
+        this.events.position(time);
         this.events.timer(Math.floor(time));
         // Allow for encoder startup at the minimum accepted duration.
         if (time >= seconds + (seconds === 15 ? 0.15 : 0)) this.stop();
@@ -149,10 +186,13 @@ export class Capture {
     const recorder = this.recorder;
     if (recorder?.state === "recording") {
       recorder.pause();
+      this.backing?.stop();
+      this.backing = undefined;
       this.elapsed += performance.now() - this.started;
       this.events.status("Paused");
     } else if (recorder?.state === "paused") {
       recorder.resume();
+      this.play();
       this.started = performance.now();
       this.events.status("Recording");
     }

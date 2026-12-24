@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import Spectrum from "../../components/Spectrum";
+import { SongFits } from "../../components/SongFits";
 import Card from "../../components/Card";
 import { note, rangeTest } from "../../audio/insights";
 import { Practice } from "../../components/Practice";
@@ -130,13 +132,14 @@ export default function Results() {
                   only if comfortable.
                 </p>
               )}
+              {range && <SongFits range={range} />}
             </section>
           )}
           {report && (
             <section className="panel">
               <h2>Measured acoustics</h2>
               <p>
-                Local prototype v1 · {report.duration.toFixed(1)} s · RMS level{" "}
+                Local prototype v2 · {report.duration.toFixed(1)} s · RMS level{" "}
                 {report.level === null
                   ? "unavailable"
                   : report.level.toFixed(1) + " dBFS"}
@@ -173,6 +176,7 @@ export default function Results() {
           {report && stats && (
             <>
               <Chart {...report} />
+              {report.spectrum && <Spectrum data={report.spectrum} />}
               <Card report={report} />
             </>
           )}
