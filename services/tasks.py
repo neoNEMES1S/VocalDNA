@@ -41,6 +41,7 @@ def sweep():
     with psycopg.connect() as db:
         db.execute("DELETE FROM sessions WHERE expires_at<=now()")
         db.execute("DELETE FROM jobs WHERE expires_at<=now()")
+        db.execute("DELETE FROM shared_summaries WHERE expires_at<=now()")
         queued = db.execute("SELECT id FROM jobs WHERE status='queued' ORDER BY expires_at LIMIT 100").fetchall()
     for (key,) in queued:
         analyze.delay(str(key))

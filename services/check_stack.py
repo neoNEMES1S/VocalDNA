@@ -64,6 +64,21 @@ def check():
         assert client.delete(path+"/"+saved,headers=b).status_code==404
         assert client.get(path,headers=b).json()["reports"]==[]
         assert client.get("/me/export",headers=a).json()["reports"][0]["median_hz"]==220
+        links=path+"/"+saved+"/shares"
+        approval={"version":"link-v1","granted":True}
+        assert client.post(links,json=approval,headers=b).status_code==404
+        assert client.post(links,json={**approval,"granted":False},headers=a).status_code==403
+        token=client.post(links,json=approval,headers=a).json()["key"]
+        assert client.delete(links,headers=b).status_code==204
+        shared=client.post("/shared",json={"key":token})
+        assert set(shared.json())=={"median_hz","low_hz","high_hz","mode"}
+        assert client.delete(links,headers=a).status_code==204
+        assert client.post("/shared",json={"key":token}).status_code==404
+        second=client.post(links,json=approval,headers=a).json()["key"]
+        with psycopg.connect() as db:
+            db.execute("UPDATE shared_summaries SET expires_at=now() WHERE summary_id=%s",(saved,))
+        assert client.post("/shared",json={"key":second}).status_code==404
+        print("PASS share scope, explicit approval, cross-account denial, revocation and expiry")
         assert client.delete(path+"/"+saved,headers=a).status_code==204
         assert client.post(path,json=summary,headers=a).status_code==201
         consent("history",False)
@@ -72,7 +87,7 @@ def check():
         assert client.delete("/me",headers=b).status_code==204
         assert client.get(path,headers=a).status_code==401
         with psycopg.connect() as db:
-            for table in ("accounts","sessions","grants","jobs","summaries"):
+            for table in ("accounts","sessions","grants","jobs","summaries","shared_summaries"):
                 assert db.execute("SELECT count(*) FROM "+table).fetchone()[0]==0
         print("PASS private history, isolation, export, withdrawal, account deletion")
 

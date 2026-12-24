@@ -226,3 +226,47 @@ def remove(key:UUID,user:User):
                             WHERE s.grant_id=g.id AND s.id=%s AND g.account_id=%s""",(key,user[0]))
         if not result.rowcount:
             raise HTTPException(404,"not_found")
+
+
+class ShareApproval(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: Literal["link-v1"]
+    granted: bool = Field(strict=True)
+
+
+class LinkKey(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    key: SecretStr = Field(min_length=43, max_length=43)
+
+
+@app.post("/v1/me/reports/{key}/shares",status_code=201)
+def share(key:UUID,body:ShareApproval,user:User):
+    if not body.granted:
+        raise HTTPException(403,"approval_required")
+    token = token_urlsafe(32)
+    with psycopg.connect() as db:
+        created = db.execute("""INSERT INTO shared_summaries(token_hash,summary_id,notice_version)
+            SELECT %s,s.id,%s FROM summaries s JOIN grants g ON g.id=s.grant_id
+            WHERE g.account_id=%s AND s.id=%s""",(token_hash(token),body.version,user[0],key))
+        if not created.rowcount:
+            raise HTTPException(404,"not_found")
+        return {"key":token,"expires_in_s":3600}
+
+
+@app.delete("/v1/me/reports/{key}/shares",status_code=204)
+def revoke_share(key:UUID,user:User):
+    with psycopg.connect() as db:
+        db.execute("""DELETE FROM shared_summaries link USING summaries s,grants g
+            WHERE link.summary_id=s.id AND s.grant_id=g.id AND s.id=%s AND g.account_id=%s""",
+            (key,user[0]))
+
+
+@app.post("/v1/shared")
+def read_shared(body:LinkKey):
+    with psycopg.connect() as db:
+        result = db.execute("""SELECT s.result FROM shared_summaries link
+            JOIN summaries s ON s.id=link.summary_id
+            WHERE token_hash=%s AND expires_at>now()""",(token_hash(body.key.get_secret_value()),)).fetchone()
+        if not result:
+            raise HTTPException(404,"not_found")
+        return result[0]

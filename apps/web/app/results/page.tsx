@@ -4,6 +4,7 @@ import Spectrum from "../../components/Spectrum";
 import { SongFits } from "../../components/SongFits";
 import Card from "../../components/Card";
 import { note, rangeTest } from "../../audio/insights";
+import Account from "../../components/Account";
 import { Practice } from "../../components/Practice";
 import Link from "next/link";
 import { useSession } from "../../components/Session";
@@ -183,6 +184,7 @@ export default function Results() {
         </>
       )}
       <Practice />
+      {process.env.NEXT_PUBLIC_ACCOUNTS === "enabled" && <Account />}
       <div className="split">
         <div className="panel">
           <h3>Expressed emotion</h3>

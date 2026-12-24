@@ -945,3 +945,21 @@ button:disabled {
     white-space: normal;
   }
 }
+fieldset.settings {
+  min-width: 0;
+  padding-block: 16px;
+}
+fieldset.settings label {
+  display: block;
+  margin-block: 14px;
+  overflow-wrap: anywhere;
+}
+fieldset.settings input:not([type="checkbox"]) {
+  display: block;
+  min-height: 44px;
+  width: 100%;
+  max-width: none;
+  padding: 8px;
+  background: var(--raised);
+  border-radius: 12px;
+}

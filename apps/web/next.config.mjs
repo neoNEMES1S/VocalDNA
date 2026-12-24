@@ -1,10 +1,26 @@
 import tokens from "../../design/design-tokens.json" with { type: "json" };
 const review = process.env.VD_REVIEW === "1";
+const accounts = !review && process.env.VD_ACCOUNT_REVIEW === "1";
 const config = {
+  ...(accounts
+    ? {
+        async rewrites() {
+          return [
+            {
+              source: "/account-api/v1/:path*",
+              destination: "http://127.0.0.1:8314/v1/:path*",
+            },
+          ];
+        },
+      }
+    : {}),
   ...(review ? { output: "export", trailingSlash: true } : {}),
   devIndicators: false,
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_PALETTE: JSON.stringify(tokens.color) },
+  env: {
+    NEXT_PUBLIC_ACCOUNTS: accounts ? "enabled" : "disabled",
+    NEXT_PUBLIC_PALETTE: JSON.stringify(tokens.color),
+  },
   async headers() {
     return [
       {
