@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from services.catalogue import routes
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -97,6 +98,7 @@ async def lifespan(_app):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(routes())
 
 
 def failure(status, code):

@@ -1,5 +1,5 @@
 # VocalDNA
-**Find the artist within your voice.** Local-first voice explorer. The P0 prototype runs in the browser and needs no account, API keys or backend.
+**Find the artist within your voice.** Local-first voice explorer. The guest MVP runs in the browser and needs no account, API keys or backend.
 
 ## Start on your Mac
 Use Node 22.18+ and npm from the repository root. Development was tested with Node 24.14 and npm 11.9.
@@ -11,6 +11,12 @@ npm run dev
 
 Open [Discover](http://localhost:3000), choose a mode and press **Start recording**. Use localhost or HTTPS. Stay on the Studio tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving Studio during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search offers a separate sample catalogue with no music or lyrics.
 
+## Current scope
+
+See [implementation and open gates](docs/IMPLEMENTATION.md) for P0–P5, [local API](docs/LOCAL_API.md) for the separate FastAPI prototype, [evaluation](ml/README.md) for model restrictions and [operations](docs/OPERATIONS.md) for release checks. The historical P0 report records the first milestone.
+
+Use **Sing a song** for the authorized prompter or the range exercise. On a valid report you can replay moments, export a pitch card or save an in-tab practice summary. The optional playback equalizer does not change the measurements.
+
 ## Verification
 ```sh
 npm run lint
@@ -19,6 +25,10 @@ npm test
 npm run build
 npx playwright install chromium
 npm run test:e2e
+npm audit
+# In a Python 3.11 virtual environment
+python -m pip install -r services/requirements.txt
+python -m pytest services ml -q
 ```
 
 Playwright starts a production server on 127.0.0.1:3133 and supplies a simulated mic. See [P0 review](docs/P0_REVIEW.md), [decisions](docs/DECISIONS.md) and [changes](CHANGELOG.md). Never commit recordings or keys.

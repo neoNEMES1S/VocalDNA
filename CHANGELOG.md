@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24 · Guest MVP
+- Added consent-scoped development jobs, catalogue rights checks and an offline validation harness.
+- Added guided range exercises, fingerprint cards, PNG export, playback controls and opt-in local comparisons.
+- Updated Next.js, added browser policy headers and manual CI. See [current review](docs/IMPLEMENTATION.md).
+
 ## 2026-12-24 · P0 review build
 - Added the responsive VocalDNA shell and local guest journey, including creative prompts and opt-in demo search.
 - Added microphone-driven visualization, ephemeral playback and browser-local pitch and quality analysis.
