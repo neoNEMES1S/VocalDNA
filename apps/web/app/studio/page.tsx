@@ -61,6 +61,7 @@ export default function Studio() {
         reset();
         setLines([]);
         save({
+          id: crypto.randomUUID(),
           mode,
           guided,
           language,

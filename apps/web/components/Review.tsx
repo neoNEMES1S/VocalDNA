@@ -1,3 +1,4 @@
+import { Playback } from "./Playback";
 import Link from "next/link";
 import { useSession } from "./Session";
 export default function Review({ results = false }: { results?: boolean }) {
@@ -10,13 +11,7 @@ export default function Review({ results = false }: { results?: boolean }) {
         {take.mode} {take.language !== "Unspecified" && "· " + take.language} ·
         Private to this tab
       </p>
-      <audio
-        id="take-player"
-        className="w-full mt-4"
-        aria-label="Your recording"
-        controls
-        src={take.url}
-      />
+      <Playback key={take.id} url={take.url} />
       {(take.error || take.report?.quality) && (
         <p role="status">{take.error || take.report?.quality}</p>
       )}

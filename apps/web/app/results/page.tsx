@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Card from "../../components/Card";
 import { note, rangeTest } from "../../audio/insights";
+import { Practice } from "../../components/Practice";
 import Link from "next/link";
 import { useSession } from "../../components/Session";
 import Review from "../../components/Review";
@@ -177,6 +178,7 @@ export default function Results() {
           )}
         </>
       )}
+      <Practice />
       <div className="split">
         <div className="panel">
           <h3>Expressed emotion</h3>

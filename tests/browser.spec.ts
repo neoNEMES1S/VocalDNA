@@ -72,8 +72,21 @@ test("capture through worker, playback, report, retake", async ({ page }) => {
     expect(png.readUInt32BE(16)).toBe(1080);
     expect(png.readUInt32BE(20)).toBe(height);
   }
-  await page.getByText("Retake").click();
+  await page.getByText("Playback tools").click();
+  await page.getByRole("combobox", { name: "Speed" }).selectOption("0.75");
+  await expect
+    .poll(() => page.locator("audio").evaluate((a) => a.playbackRate))
+    .toBe(0.75);
+  await page.getByRole("slider", { name: /Treble/ }).press("ArrowLeft");
+  await expect(page.getByText(/Treble · -1/)).toBeVisible();
+  await page.getByText("Reset playback").click();
+  await page.getByText("Save summary in tab").click();
+  await expect(page.getByText("Summary saved")).toBeDisabled();
+  await page.getByRole("link", { name: "Retake" }).click();
   await expect(page.getByText("Start recording")).toBeVisible();
+  await page.getByRole("link", { name: "My DNA" }).click();
+  await page.getByText("Clear summaries").click();
+  await expect(page.getByText("My practice")).toHaveCount(0);
   expect(outgoing).toEqual([]);
 });
 test("responsive layouts, themes and RTL", async ({ page }) => {
@@ -253,4 +266,30 @@ test("manual language and authorized prompter remain independent", async ({
   await expect(
     page.getByRole("checkbox", { includeHidden: true, name: /I wrote/ }),
   ).not.toBeChecked();
+});
+test("privacy headers, navigation locales and small screens", async ({
+  page,
+}) => {
+  const r = await page.goto("/");
+  expect(r?.headers()["permissions-policy"]).toContain("microphone=(self)");
+  expect(r?.headers()["content-security-policy"]).toContain(
+    "frame-ancestors 'none'",
+  );
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const lang of ["en", "hi", "hi-Latn", "pa", "ur", "ta", "te", "bn"]) {
+    await page.getByLabel("Navigation language").selectOption(lang);
+    await expect(page.locator("nav")).toHaveAttribute("lang", lang);
+    await fits(page);
+  }
+});
+test("guided range selection sets the short exercise and cancels", async ({
+  page,
+}) => {
+  await page.goto("/studio");
+  await page.getByRole("button", { name: "Sing a song" }).click();
+  await page.getByRole("checkbox", { name: /range exercise/ }).check();
+  await expect(page.getByText("Sing with your own lyrics")).toHaveCount(0);
+  await page.getByText("Start recording").click();
+  await expect(page.getByText("Sing a song · 15s")).toBeVisible();
+  await page.getByText("Cancel").click();
 });

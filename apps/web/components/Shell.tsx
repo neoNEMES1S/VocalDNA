@@ -23,7 +23,7 @@ import {
   type Locale,
   type Mode,
 } from "../data";
-import { Session, type Take } from "./Session";
+import { Session, type Summary, type Take } from "./Session";
 import { Orbit } from "./Art";
 
 const routes = [
@@ -47,6 +47,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [choice, setChoice] = useState("");
   const [light, setLight] = useState(false);
   const [take, save] = useState<Take | null>(null);
+  const [history, remember] = useState<Summary[]>([]);
   const [mode, setMode] = useState<Mode>(modes[2]);
   const [prompt, setPrompt] = useState("");
   const [demo, setDemo] = useState(false);
@@ -83,7 +84,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <NextIntlClientProvider locale={locale} messages={t} timeZone="UTC">
       <Session.Provider
-        value={{ take, save, mode, choose, prompt, demo, setDemo }}
+        value={{
+          history,
+          remember,
+          take,
+          save,
+          mode,
+          choose,
+          prompt,
+          demo,
+          setDemo,
+        }}
       >
         <div
           className={"app " + (light ? "light" : "")}
