@@ -75,7 +75,67 @@ export const capabilities = {
     reason: "Artist comparisons need rights-cleared recordings and validation.",
   },
 } as const;
+export const languageNames = {
+  en: "English",
+  hi: "हिन्दी",
+  "hi-Latn": "Hinglish",
+  pa: "ਪੰਜਾਬੀ",
+  ur: "اردو",
+  ta: "தமிழ்",
+  te: "తెలుగు",
+  bn: "বাংলা",
+};
 export const messages = {
+  "hi-Latn": {
+    home: "Khojo",
+    search: "Search",
+    studio: "Record",
+    results: "Mera DNA",
+    hero: "Har awaaz ki|ek kahaani.",
+    cta: "Meri awaaz suno",
+    modes: "Apna mode chuno",
+    prompt: "Kuch try karo",
+  },
+  pa: {
+    home: "ਖੋਜੋ",
+    search: "ਭਾਲ",
+    studio: "ਰਿਕਾਰਡ",
+    results: "ਮੇਰਾ DNA",
+    hero: "ਹਰ ਆਵਾਜ਼ ਦੀ|ਇੱਕ ਕਹਾਣੀ ਹੈ।",
+    cta: "ਆਪਣੀ ਆਵਾਜ਼ ਜਾਣੋ",
+    modes: "ਆਪਣਾ ਅਨੁਭਵ ਚੁਣੋ",
+    prompt: "ਕੁਝ ਅਜ਼ਮਾਓ",
+  },
+  ta: {
+    home: "கண்டறி",
+    search: "தேடு",
+    studio: "பதிவு",
+    results: "என் DNA",
+    hero: "ஒவ்வொரு குரலும்|ஒரு கதை.",
+    cta: "என் குரலை அறிய",
+    modes: "உங்கள் அனுபவத்தைத் தேர்ந்தெடுங்கள்",
+    prompt: "முயன்று பாருங்கள்",
+  },
+  te: {
+    home: "కనుగొను",
+    search: "వెతుకు",
+    studio: "రికార్డ్",
+    results: "నా DNA",
+    hero: "ప్రతి గొంతుకూ|ఒక కథ ఉంది.",
+    cta: "నా గొంతును తెలుసుకో",
+    modes: "మీ అనుభవాన్ని ఎంచుకోండి",
+    prompt: "ప్రయత్నించండి",
+  },
+  bn: {
+    home: "আবিষ্কার",
+    search: "খুঁজুন",
+    studio: "রেকর্ড",
+    results: "আমার DNA",
+    hero: "প্রতি কণ্ঠের|একটি গল্প আছে।",
+    cta: "আমার কণ্ঠ জানুন",
+    modes: "অভিজ্ঞতা বেছে নিন",
+    prompt: "চেষ্টা করুন",
+  },
   en: {
     home: "Discover",
     search: "Search",
@@ -111,7 +171,8 @@ export type Locale = keyof typeof messages;
 export function resolveLocale(languages: readonly string[]): Locale {
   for (const language of languages) {
     const code = language.toLowerCase().split("-")[0];
-    if (code === "ur" || code === "hi" || code === "en") return code;
+    if (language.toLowerCase().startsWith("hi-latn")) return "hi-Latn";
+    if (Object.hasOwn(messages, code)) return code as Locale;
   }
   return "en";
 }

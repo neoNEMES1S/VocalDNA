@@ -210,3 +210,30 @@ test("hidden tab interruption and short preview deletion", async ({ page }) => {
   await page.getByText("Delete take").click();
   await expect(page.locator("audio")).toHaveCount(0);
 });
+test("manual language and authorized prompter remain independent", async ({
+  page,
+}) => {
+  await page.goto("/studio");
+  await page.getByLabel("Navigation language").selectOption("ta");
+  await page.reload();
+  await expect(page.getByLabel("Navigation language")).toHaveValue("ta");
+  await page.getByText("Microphone & recording language").click();
+  await page
+    .getByRole("combobox", { name: "Recording language" })
+    .selectOption("বাংলা");
+  await page.getByRole("button", { name: "Sing a song" }).click();
+  await page.getByText("Sing with your own lyrics").click();
+  await expect(page.locator("textarea")).toHaveCount(0);
+  await page.getByRole("checkbox").check();
+  await page.locator("textarea").fill("First\nSecond\nThird");
+  await page.getByLabel(/First line/).press("ArrowRight");
+  await page.getByText("Start recording").click();
+  await expect(page.locator(".prompter")).toContainText("Second");
+  await expect(page.locator(".prompter")).not.toContainText("First");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.locator(".prompter")).toContainText("2 / 2");
+  await page.getByText("Cancel").click();
+  await expect(
+    page.getByRole("checkbox", { includeHidden: true }),
+  ).not.toBeChecked();
+});

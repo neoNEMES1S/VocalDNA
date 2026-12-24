@@ -19,6 +19,13 @@ export default function SearchPage() {
           <h2>Song search is unavailable</h2>
           <p>{capabilities.catalogue.reason}</p>
           <div className="actions">
+            <Link
+              className="pill"
+              href="/studio"
+              onClick={() => choose(modes[0])}
+            >
+              Sing with your own lyrics
+            </Link>
             <button className="pill" onClick={() => setDemo(true)}>
               Explore demo catalogue
             </button>

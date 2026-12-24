@@ -16,6 +16,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import {
+  languageNames,
   messages,
   resolveLocale,
   modes,
@@ -114,7 +115,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 <div className="tools">
                   <label className="language">
                     <Languages size={18} />
-                    {locale.toUpperCase()}
+                    {locale === "hi-Latn" ? "HG" : locale.toUpperCase()}
                     <select
                       aria-label="Navigation language (preview)"
                       value={choice}
@@ -124,9 +125,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                       }}
                     >
                       <option value="">Browser default</option>
-                      <option value="en">English</option>
-                      <option value="hi">हिन्दी · partial</option>
-                      <option value="ur">اردو · partial</option>
+                      {Object.entries(languageNames).map(([code, name]) => (
+                        <option key={code} value={code}>
+                          {name}
+                          {code !== "en" && " · partial"}
+                        </option>
+                      ))}
                     </select>
                   </label>
                   <button

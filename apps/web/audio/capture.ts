@@ -53,7 +53,7 @@ export class Capture {
     this.cancel();
     this.events.fail(message);
   }
-  async begin(seconds: number) {
+  async begin(seconds: number, device = "") {
     if (
       !window.isSecureContext ||
       !navigator.mediaDevices?.getUserMedia ||
@@ -70,7 +70,10 @@ export class Capture {
       this.context = new AudioContext();
       const resumed = this.context.resume().catch(() => undefined);
       this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1 },
+        audio: {
+          channelCount: 1,
+          ...(device ? { deviceId: { exact: device } } : {}),
+        },
         video: false,
       });
       if (this.cancelled) {
@@ -136,7 +139,7 @@ export class Capture {
       this.fail(
         name === "NotAllowedError"
           ? "Microphone access denied. Allow it in site settings and try again."
-          : name === "NotFoundError"
+          : name === "NotFoundError" || name === "OverconstrainedError"
             ? "No microphone found. Connect a mic and try again."
             : "Cannot open your mic. Close other recording apps and try again.",
       );

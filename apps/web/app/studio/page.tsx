@@ -5,10 +5,15 @@ import { Capture, type Phase } from "../../audio/capture";
 import { modes } from "../../data";
 import { useSession } from "../../components/Session";
 import Review from "../../components/Review";
+import Inputs from "../../components/Inputs";
+import { LyricsEditor, Prompter } from "../../components/Prompter";
 import Visualizer from "../../components/Visualizer";
 
 export default function Studio() {
   const { mode, choose, prompt, take, save } = useSession();
+  const [device, setDevice] = useState("");
+  const [language, setLanguage] = useState("Unspecified");
+  const [lines, setLines] = useState<string[]>([]);
   const [seconds, timer] = useState(0);
   const [duration, limit] = useState(30);
   const [status, phase] = useState<Phase>("Ready");
@@ -18,6 +23,7 @@ export default function Studio() {
   function reset(error = "") {
     current.current?.cancel();
     current.current = null;
+    setLines([]);
     phase("Ready");
     timer(0);
     meter(null);
@@ -50,11 +56,12 @@ export default function Studio() {
       fail: reset,
       done(blob, report, error) {
         reset();
-        save({ mode, url: URL.createObjectURL(blob), report, error });
+        setLines([]);
+        save({ mode, language, url: URL.createObjectURL(blob), report, error });
       },
     });
     current.current = recording;
-    void recording.begin(duration);
+    void recording.begin(duration, device);
   }
   const ready = status === "Ready";
   const active = status === "Recording" || status === "Paused";
@@ -71,7 +78,10 @@ export default function Studio() {
                 Mode{" "}
                 <select
                   value={mode}
-                  onChange={(e) => choose(modes[e.target.selectedIndex])}
+                  onChange={(e) => {
+                    setLines([]);
+                    choose(modes[e.target.selectedIndex]);
+                  }}
                 >
                   {modes.map((m) => (
                     <option key={m}>{m}</option>
@@ -83,7 +93,10 @@ export default function Studio() {
                   <button
                     key={m}
                     aria-pressed={m === mode}
-                    onClick={() => choose(m)}
+                    onClick={() => {
+                      if (mode !== m) setLines([]);
+                      choose(m);
+                    }}
                   >
                     {m}
                   </button>
@@ -110,6 +123,8 @@ export default function Studio() {
                   ))}
                 </select>
               </label>
+              <Inputs {...{ device, setDevice, language, setLanguage }} />
+              {mode === modes[0] && <LyricsEditor setLines={setLines} />}
               <p>
                 Start activates your mic for a 3-second countdown. Record only
                 your voice. Audio stays in this tab. No uploads or training.
@@ -120,6 +135,7 @@ export default function Studio() {
               {mode} · {duration}s
             </h2>
           )}
+          {!ready && lines.length > 0 && <Prompter lines={lines} />}
           {error && <p role="alert">{error}</p>}
           <Visualizer
             seconds={seconds}

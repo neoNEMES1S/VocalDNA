@@ -6,7 +6,10 @@ export default function Review({ results = false }: { results?: boolean }) {
   return (
     <section className="panel">
       <h2>Review your take</h2>
-      <p>{take.mode} · Private to this tab</p>
+      <p>
+        {take.mode} {take.language !== "Unspecified" && "· " + take.language} ·
+        Private to this tab
+      </p>
       <audio
         className="w-full mt-4"
         aria-label="Your recording"

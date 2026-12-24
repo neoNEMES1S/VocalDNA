@@ -19,3 +19,13 @@ test("first supported language wins, independent of country", () => {
   assert.equal(resolveLocale(["hi-US"]), "hi");
   assert.equal(resolveLocale(["xx"]), "en");
 });
+import { localLyrics, segment } from "../apps/web/lyrics.ts";
+test("local words require authorization and line bounds", () => {
+  assert.deepEqual(localLyrics.lines("a\nb", false), []);
+  assert.deepEqual(segment(localLyrics.lines("a\nb\nc", true), 2, 4), [
+    "b",
+    "c",
+  ]);
+  assert.equal(resolveLocale(["hi-Latn-IN"]), "hi-Latn");
+  assert.equal(resolveLocale(["te-IN"]), "te");
+});
