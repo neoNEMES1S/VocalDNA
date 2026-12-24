@@ -34,3 +34,27 @@ test("abstains on short, silent, clipped and noisy samples", () => {
     assert.equal(r.stats, null);
   }
 });
+test("spectrum locates known components and differences in level", () => {
+  const x = signal(
+    (t) => (t < 7.5 ? 0.1 : 0.4) * Math.sin(2 * Math.PI * 500 * t),
+  );
+  const s = analyze(x).spectrum;
+  assert.equal(s.peak, 500);
+  assert.ok(Math.abs(s.centroid - 500) < 1);
+  assert.ok(s.rolloff >= 500 && s.rolloff < 520);
+  assert.ok(s.harmonicFraction > 0.98);
+  assert.ok(Math.abs(s.spread - 12.04) < 0.1);
+  assert.ok(s.rows[0].bands[8] > s.rows[0].bands[50]);
+  assert.equal(analyze(signal(() => 0)).spectrum, null);
+});
+test("two components produce a power-weighted centroid", () => {
+  const report = analyze(
+    signal(
+      (t) =>
+        0.2 *
+        (Math.sin(2 * Math.PI * 250 * t) + Math.sin(2 * Math.PI * 500 * t)),
+    ),
+  );
+  assert.ok(Math.abs(report.spectrum.centroid - 375) < 1);
+  assert.ok(Math.abs(report.stats.median - 250) < 1);
+});
