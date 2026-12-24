@@ -1,0 +1,163 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Mic, Square } from "lucide-react";
+import { Capture, type Phase } from "../../audio/capture";
+import { modes } from "../../data";
+import { useSession } from "../../components/Session";
+import Review from "../../components/Review";
+import Visualizer from "../../components/Visualizer";
+
+export default function Studio() {
+  const { mode, choose, prompt, take, save } = useSession();
+  const [seconds, timer] = useState(0);
+  const [duration, limit] = useState(30);
+  const [status, phase] = useState<Phase>("Ready");
+  const [error, message] = useState("");
+  const [node, meter] = useState<AnalyserNode | null>(null);
+  const current = useRef<Capture | null>(null);
+  function reset(error = "") {
+    current.current?.cancel();
+    current.current = null;
+    phase("Ready");
+    timer(0);
+    meter(null);
+    message(error);
+  }
+  useEffect(() => {
+    function interrupt() {
+      if (current.current)
+        reset("Recording interrupted. Stay on this tab and try again.");
+    }
+    function visible() {
+      if (document.hidden) interrupt();
+    }
+    document.addEventListener("visibilitychange", visible);
+    window.addEventListener("pagehide", interrupt);
+    return () => {
+      document.removeEventListener("visibilitychange", visible);
+      window.removeEventListener("pagehide", interrupt);
+      current.current?.cancel();
+      current.current = null;
+    };
+  }, []);
+  function begin() {
+    if (current.current) return;
+    message("");
+    const recording = new Capture({
+      status: phase,
+      timer,
+      meter,
+      fail: reset,
+      done(blob, report, error) {
+        reset();
+        save({ mode, url: URL.createObjectURL(blob), report, error });
+      },
+    });
+    current.current = recording;
+    void recording.begin(duration);
+  }
+  const ready = status === "Ready";
+  const active = status === "Recording" || status === "Paused";
+  return (
+    <>
+      <h1>{take ? "Listen back." : "Feel your sound."}</h1>
+      {take ? (
+        <Review />
+      ) : (
+        <section className="panel studio">
+          {ready ? (
+            <>
+              <label className="compact">
+                Mode{" "}
+                <select
+                  value={mode}
+                  onChange={(e) => choose(modes[e.target.selectedIndex])}
+                >
+                  {modes.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="actions choices justify-center">
+                {modes.map((m) => (
+                  <button
+                    key={m}
+                    aria-pressed={m === mode}
+                    onClick={() => choose(m)}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+              <p>
+                {prompt ||
+                  [
+                    "Sing an original melody without backing music.",
+                    "What made you smile today? Tell the story in your own words.",
+                    "Try humming, speaking or singing in any language.",
+                  ][modes.indexOf(mode)]}
+              </p>
+              <label>
+                Duration{" "}
+                <select
+                  value={duration}
+                  onChange={(e) => limit(Number(e.target.value))}
+                >
+                  {[15, 30, 45, 60].map((n) => (
+                    <option key={n} value={n}>
+                      {n} seconds
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p>
+                Start activates your mic for a 3-second countdown. Record only
+                your voice. Audio stays in this tab. No uploads or training.
+              </p>
+            </>
+          ) : (
+            <h2>
+              {mode} · {duration}s
+            </h2>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <Visualizer
+            seconds={seconds}
+            status={status}
+            node={
+              status === "Recording" || status === "Get ready" ? node : null
+            }
+          />
+          <div className="actions controls justify-center">
+            {ready ? (
+              <button className="record" onClick={begin}>
+                <Mic /> Start recording
+              </button>
+            ) : active ? (
+              <>
+                <button
+                  className="record"
+                  onClick={() => current.current?.stop()}
+                >
+                  <Square fill="currentColor" />
+                  Stop recording
+                </button>
+                <button onClick={() => current.current?.toggle()}>
+                  {status === "Paused" ? "Resume" : "Pause"}
+                </button>
+              </>
+            ) : (
+              <button onClick={() => reset()}>Cancel</button>
+            )}
+          </div>
+          {active && (
+            <p>
+              Record at least 15 seconds for pitch analysis. Leaving this tab
+              cancels the take.
+            </p>
+          )}
+        </section>
+      )}
+    </>
+  );
+}

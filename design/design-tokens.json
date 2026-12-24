@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "color": {"midnight":"#171522","surface":"#242132","surfaceRaised":"#302C40","text":"#F7F3FF","muted":"#B9B2C8","lavender":"#B9A5F5","peach":"#FFC2AB","mint":"#A8E6CF","yellow":"#F7E7A9","pink":"#F2B5D4","ink":"#211733","lightBackground":"#F8F5FF","lightSurface":"#FFFFFF","danger":"#FF9B9B","focus":"#A8E6CF"},
+  "typography":{"heading":"Space Grotesk, system-ui, sans-serif","body":"Plus Jakarta Sans, system-ui, sans-serif","fallbackIndic":"Noto Sans, Noto Sans Devanagari, sans-serif","hero":{"mobile":36,"desktop":60},"h1":40,"h2":24,"bodySize":16,"caption":13},
+  "spacing":[4,8,12,16,24,32,40,48,64],
+  "radius":{"small":12,"card":24,"hero":32,"pill":999},
+  "icon":{"navigation":24,"feature":40,"record":56,"touchTarget":44},
+  "breakpoints":{"mobile":0,"tablet":640,"laptop":1024,"desktop":1440},
+  "layout":{"sidebar":220,"detailPanel":300,"contentMax":1600,"mobileBottomNav":72},
+  "motion":{"fastMs":150,"normalMs":240,"revealMs":500,"reducedMotion":"static or opacity only"}
+}

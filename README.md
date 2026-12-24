@@ -1,0 +1,35 @@
+# VocalDNA
+**Find the artist within your voice.** Local-first voice explorer. The P0 prototype runs in the browser and needs no account, API keys or backend.
+
+## Start on your Mac
+Use Node 22.18+ and npm from the repository root. Development was tested with Node 24.14 and npm 11.9.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [Discover](http://localhost:3000), choose a mode and press **Start recording**. Use localhost or HTTPS. Stay on the Studio tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving Studio during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search offers a separate sample catalogue with no music or lyrics.
+
+## Verification
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright starts a production server on 127.0.0.1:3133 and supplies a simulated mic. See [P0 review](docs/P0_REVIEW.md), [decisions](docs/DECISIONS.md) and [changes](CHANGELOG.md). Never commit recordings or keys.
+
+## Reading order
+1. AGENTS.md — durable coding instructions.
+2. docs/PRD.md — complete scope and experience.
+3. docs/DESIGN_SYSTEM.md + design/design-tokens.json — responsive rules, UI.
+4. design/references/ — eight custom PNGs, plus reference index.
+5. docs/ARCHITECTURE.md, ML_SPECIFICATION.md, API_SPECIFICATION.md — implementation and model contracts.
+6. docs/PRIVACY.md — consent, licensing, security.
+7. docs/ROADMAP.md — phased work and gates.
+
+All mockup measurements, track artwork, song timing, artist examples, and scores are fictional or illustrative; no licensed music, lyrics or artist reference recordings are included. No actual AI models are trained or validated by this package. Provider availability, terms, costs and model capabilities must be verified before integration. Product/stack choices are proposals subject to review. Design takes inspiration from music discovery products without replicating their interfaces.

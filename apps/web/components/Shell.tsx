@@ -1,0 +1,182 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
+import {
+  AudioLines,
+  Compass,
+  Search,
+  CircleDot,
+  Fingerprint,
+  Sun,
+  Moon,
+  ShieldCheck,
+  Languages,
+  ArrowUpRight,
+} from "lucide-react";
+import {
+  messages,
+  resolveLocale,
+  modes,
+  type Locale,
+  type Mode,
+} from "../data";
+import { Session, type Take } from "./Session";
+import { Orbit } from "./Art";
+
+const routes = [
+  ["/", "home", Compass],
+  ["/search", "search", Search],
+  ["/studio", "studio", CircleDot],
+  ["/results", "results", Fingerprint],
+] as const;
+function preference(key: string, value?: string) {
+  try {
+    if (value === undefined) return localStorage.getItem(key);
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch {
+    return null;
+  }
+}
+export default function Shell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const [locale, setLocale] = useState<Locale>("en");
+  const [choice, setChoice] = useState("");
+  const [light, setLight] = useState(false);
+  const [take, save] = useState<Take | null>(null);
+  const [mode, setMode] = useState<Mode>(modes[2]);
+  const [prompt, setPrompt] = useState("");
+  const [demo, setDemo] = useState(false);
+  function choose(m: Mode, p = "") {
+    setMode(m);
+    setPrompt(p);
+  }
+  function language(value: string) {
+    setChoice(value);
+    setLocale(resolveLocale(value ? [value] : navigator.languages));
+  }
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      language(preference("vd-language") || "");
+      setLight(preference("vd-theme") === "light");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  useEffect(() => {
+    const url = take?.url;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [take?.url]);
+  const t = messages[locale];
+  const brand = (
+    <Link href="/" className="brand" dir="ltr">
+      <span>
+        <AudioLines />
+      </span>
+      <strong>VocalDNA</strong>
+    </Link>
+  );
+  return (
+    <NextIntlClientProvider locale={locale} messages={t} timeZone="UTC">
+      <Session.Provider
+        value={{ take, save, mode, choose, prompt, demo, setDemo }}
+      >
+        <div
+          className={"app " + (light ? "light" : "")}
+          dir={locale === "ur" ? "rtl" : "ltr"}
+        >
+          <div className="shell">
+            <nav lang={locale} aria-label="Main">
+              {brand}
+              {routes.map(([href, label, Icon]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={path === href ? "page" : undefined}
+                >
+                  <Icon />
+                  <span>{t[label]}</span>
+                </Link>
+              ))}
+            </nav>
+            <main>
+              <header>
+                {brand}
+                {path !== "/search" && path !== "/studio" && (
+                  <Link className="searchbar" href="/search">
+                    <Search size={19} />
+                    Search songs or artists
+                  </Link>
+                )}
+                <div className="tools">
+                  <label className="language">
+                    <Languages size={18} />
+                    {locale.toUpperCase()}
+                    <select
+                      aria-label="Navigation language (preview)"
+                      value={choice}
+                      onChange={(e) => {
+                        language(e.target.value);
+                        preference("vd-language", e.target.value);
+                      }}
+                    >
+                      <option value="">Browser default</option>
+                      <option value="en">English</option>
+                      <option value="hi">हिन्दी · partial</option>
+                      <option value="ur">اردو · partial</option>
+                    </select>
+                  </label>
+                  <button
+                    className="icon"
+                    aria-label={light ? "Dark theme" : "Light theme"}
+                    onClick={() => {
+                      setLight(!light);
+                      preference("vd-theme", light ? "" : "light");
+                    }}
+                  >
+                    {light ? <Moon size={20} /> : <Sun size={20} />}
+                  </button>
+                </div>
+              </header>
+              {children}
+            </main>
+            <aside>
+              <h2>Your VocalDNA</h2>
+              <div className="panel text-center">
+                <Orbit mini />
+                <h3>
+                  {take?.report?.stats
+                    ? Math.round(take.report.stats.median) + " Hz"
+                    : take
+                      ? "Take ready"
+                      : "Your first take"}
+                </h3>
+                <p>
+                  {take?.report?.stats
+                    ? "Median pitch"
+                    : take
+                      ? "Review your local recording."
+                      : "Record a short clip to see your pitch and range."}
+                </p>
+                {path !== (take ? "/results" : "/studio") && (
+                  <Link className="pill" href={take ? "/results" : "/studio"}>
+                    {take ? "View report" : "Open studio"}
+                    <ArrowUpRight size={17} />
+                  </Link>
+                )}
+              </div>
+              <div className="panel">
+                <ShieldCheck className="safe" />
+                <h3>Private by default</h3>
+                <p>Your audio stays in this tab. No upload or training.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </Session.Provider>
+    </NextIntlClientProvider>
+  );
+}

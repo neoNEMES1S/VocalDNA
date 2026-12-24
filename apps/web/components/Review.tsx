@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { useSession } from "./Session";
+export default function Review({ results = false }: { results?: boolean }) {
+  const { take, save } = useSession();
+  if (!take) return null;
+  return (
+    <section className="panel">
+      <h2>Review your take</h2>
+      <p>{take.mode} · Private to this tab</p>
+      <audio
+        className="w-full mt-4"
+        aria-label="Your recording"
+        controls
+        src={take.url}
+      />
+      {(take.error || take.report?.quality) && (
+        <p role="status">{take.error || take.report?.quality}</p>
+      )}
+      <div className="actions">
+        {!results && take.report && (
+          <Link className="pill" href="/results">
+            View report
+          </Link>
+        )}
+        <Link className="pill muted" href="/studio" onClick={() => save(null)}>
+          Retake
+        </Link>
+        <button onClick={() => save(null)}>Delete take</button>
+      </div>
+    </section>
+  );
+}
