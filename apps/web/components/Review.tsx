@@ -11,6 +11,7 @@ export default function Review({ results = false }: { results?: boolean }) {
         Private to this tab
       </p>
       <audio
+        id="take-player"
         className="w-full mt-4"
         aria-label="Your recording"
         controls

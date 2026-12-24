@@ -4,6 +4,7 @@ import type { Report } from "../audio/dsp";
 export type Take = {
   mode: Mode;
   language: string;
+  guided: boolean;
   url: string;
   report?: Report;
   error?: string;

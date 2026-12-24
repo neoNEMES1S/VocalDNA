@@ -859,3 +859,18 @@ button:disabled {
     font-size: clamp(10px, 3vw, 12px);
   }
 }
+.share {
+  align-items: center;
+}
+.share canvas {
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: 16px;
+}
+.share .pill {
+  margin-top: 14px;
+}
+.studio .field {
+  justify-content: center;
+}

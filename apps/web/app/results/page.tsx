@@ -1,4 +1,7 @@
 "use client";
+import { useState } from "react";
+import Card from "../../components/Card";
+import { note, rangeTest } from "../../audio/insights";
 import Link from "next/link";
 import { useSession } from "../../components/Session";
 import Review from "../../components/Review";
@@ -6,6 +9,15 @@ import { capabilities } from "../../data";
 import type { Report } from "../../audio/dsp";
 
 function Chart({ frames, duration }: Report) {
+  const [position, seek] = useState(0);
+  const [failed, setFailed] = useState(false);
+  function play(time: number) {
+    const audio = document.getElementById("take-player") as HTMLAudioElement;
+    setFailed(false);
+    seek(time);
+    audio.currentTime = time;
+    void audio.play().catch(() => setFailed(true));
+  }
   const voiced = frames.flatMap((f) => (f.hz === null ? [] : [f.hz]));
   const max = Math.ceil(Math.max(...voiced) / 50) * 50;
   return (
@@ -37,6 +49,24 @@ function Chart({ frames, duration }: Report) {
           <span>0 s</span>
           <span>{duration.toFixed(1)} s</span>
         </p>
+        <label>
+          Replay from {position.toFixed(1)} s
+          <input
+            className="seek w-full"
+            type="range"
+            min={0}
+            max={Math.max(0, duration - 0.1)}
+            step=".1"
+            value={position}
+            onChange={(e) => seek(+e.target.value)}
+          />
+        </label>
+        <button className="pill" onClick={() => play(position)}>
+          Play from here
+        </button>
+        {failed && (
+          <p role="alert">Use the audio player above to replay this take.</p>
+        )}
         <details>
           <summary>Pitch data</summary>
           <div className="max-h-64 overflow-auto" tabIndex={0}>
@@ -66,6 +96,7 @@ export default function Results() {
   const { take } = useSession();
   const report = take?.report;
   const stats = report?.stats;
+  const range = take?.guided && report ? rangeTest(report.frames) : null;
   return (
     <>
       <h1>Your VocalDNA</h1>
@@ -83,6 +114,23 @@ export default function Results() {
       ) : (
         <>
           <Review results />
+          {take.guided && (
+            <section className="panel">
+              <h2>Range exercise</h2>
+              {range ? (
+                <p>
+                  Repeated notes in this exercise · {note(range.low)} to{" "}
+                  {note(range.high)}. This only describes the notes you repeated
+                  comfortably.
+                </p>
+              ) : (
+                <p>
+                  Couldn’t confirm two stable repeats at each pitch. Try again
+                  only if comfortable.
+                </p>
+              )}
+            </section>
+          )}
           {report && (
             <section className="panel">
               <h2>Measured acoustics</h2>
@@ -121,7 +169,12 @@ export default function Results() {
               )}
             </section>
           )}
-          {report && stats && <Chart {...report} />}
+          {report && stats && (
+            <>
+              <Chart {...report} />
+              <Card report={report} />
+            </>
+          )}
         </>
       )}
       <div className="split">

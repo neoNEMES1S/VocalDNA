@@ -55,6 +55,23 @@ test("capture through worker, playback, report, retake", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await fits(page);
   }
+  await expect(page.getByText("Your pitch fingerprint")).toBeVisible();
+  await page.getByRole("slider", { name: /Replay from/ }).press("ArrowRight");
+  await page.getByText("Play from here").click();
+  await expect
+    .poll(() => page.locator("audio").evaluate((a) => a.currentTime))
+    .toBeGreaterThan(0);
+  for (const height of [1350, 1920]) {
+    await page
+      .getByRole("combobox", { name: "Format" })
+      .selectOption(String(height));
+    const downloaded = page.waitForEvent("download");
+    await page.getByText("Download PNG").click();
+    const { readFile } = await import("node:fs/promises");
+    const png = await readFile(await (await downloaded).path());
+    expect(png.readUInt32BE(16)).toBe(1080);
+    expect(png.readUInt32BE(20)).toBe(height);
+  }
   await page.getByText("Retake").click();
   await expect(page.getByText("Start recording")).toBeVisible();
   expect(outgoing).toEqual([]);
@@ -224,7 +241,7 @@ test("manual language and authorized prompter remain independent", async ({
   await page.getByRole("button", { name: "Sing a song" }).click();
   await page.getByText("Sing with your own lyrics").click();
   await expect(page.locator("textarea")).toHaveCount(0);
-  await page.getByRole("checkbox").check();
+  await page.getByRole("checkbox", { name: /I wrote/ }).check();
   await page.locator("textarea").fill("First\nSecond\nThird");
   await page.getByLabel(/First line/).press("ArrowRight");
   await page.getByText("Start recording").click();
@@ -234,6 +251,6 @@ test("manual language and authorized prompter remain independent", async ({
   await expect(page.locator(".prompter")).toContainText("2 / 2");
   await page.getByText("Cancel").click();
   await expect(
-    page.getByRole("checkbox", { includeHidden: true }),
+    page.getByRole("checkbox", { includeHidden: true, name: /I wrote/ }),
   ).not.toBeChecked();
 });
