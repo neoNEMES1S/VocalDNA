@@ -1,5 +1,8 @@
 # Changelog
 
+## Recorder-first home
+- Start a private freestyle take directly on the home page. The gear opens settings and links to Studio and Discover.
+
 ## 2026-12-24 · Guest MVP
 - Added consent-scoped development jobs, catalogue rights checks and an offline validation harness.
 - Added guided range exercises, fingerprint cards, PNG export, playback controls and opt-in local comparisons.

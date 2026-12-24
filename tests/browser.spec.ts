@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const widths = [320, 390, 768, 1024, 1280, 1440];
-const paths = ["/", "/studio", "/results", "/search"];
+const paths = ["/", "/discover", "/studio", "/results", "/search"];
 async function fits(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   expect(
@@ -96,6 +96,40 @@ test("@chromiumMic capture through worker, playback, report, retake", async ({
   await expect(page.getByText("My practice")).toHaveCount(0);
   expect(outgoing).toEqual([]);
 });
+test("landing keeps recording and privacy in view", async ({ page }) => {
+  await page.goto("/");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1280, 720],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await fits(page);
+    await expect(
+      page.getByRole("button", { name: "Start recording" }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".privacy")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("nav")).toBeHidden();
+  }
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Recording settings" }).click();
+  await expect(page.getByLabel("Duration")).toBeVisible();
+});
+test("@chromiumMic landing records and retakes in place", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Start recording").click();
+  await expect(page.getByRole("status")).toHaveText("Recording", {
+    timeout: 8000,
+  });
+  await page.waitForTimeout(1100);
+  await page.getByText("Stop recording").click();
+  await page.getByText("Retake").click();
+  await expect(page.getByText("Start recording")).toBeVisible();
+  await expect(page).toHaveURL("/");
+});
 test("responsive layouts, themes and RTL", async ({ page }) => {
   test.setTimeout(60000);
   for (const path of paths) {
@@ -116,6 +150,8 @@ test("responsive layouts, themes and RTL", async ({ page }) => {
           fullPage: true,
         });
     }
+    if (path === "/")
+      await page.getByRole("button", { name: "Settings" }).click();
     await page.getByLabel("Navigation language").selectOption("ur");
     await page.getByLabel("Light theme").click();
     for (const width of widths) {
@@ -325,6 +361,7 @@ test("privacy headers, navigation locales and small screens", async ({
     "frame-ancestors 'none'",
   );
   await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByRole("button", { name: "Settings" }).click();
   for (const lang of [
     "en",
     "hi",

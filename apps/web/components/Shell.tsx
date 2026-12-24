@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import {
   AudioLines,
+  Settings,
   Compass,
   Search,
   CircleDot,
@@ -28,7 +29,7 @@ import { Session, type Summary, type Take } from "./Session";
 import { Orbit } from "./Art";
 
 const routes = [
-  ["/", "home", Compass],
+  ["/discover", "home", Compass],
   ["/search", "search", Search],
   ["/studio", "studio", CircleDot],
   ["/results", "results", Fingerprint],
@@ -108,7 +109,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           className={"app " + (light ? "light" : "")}
           dir={locale === "ur" || locale === "ar" ? "rtl" : "ltr"}
         >
-          <div className="shell">
+          <div className={path === "/" ? "shell landing" : "shell"}>
             <nav lang={locale} aria-label="Main">
               {brand}
               {routes.map(([href, label, Icon]) => (
@@ -125,43 +126,60 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <main>
               <header>
                 {brand}
-                {path !== "/search" && path !== "/studio" && (
+                {path !== "/" && path !== "/search" && path !== "/studio" && (
                   <Link className="searchbar" href="/search">
                     <Search size={19} />
                     Search songs or artists
                   </Link>
                 )}
-                <div className="tools">
-                  <label className="language">
-                    <Languages size={18} />
-                    {locale === "hi-Latn" ? "HG" : locale.toUpperCase()}
-                    <select
-                      aria-label="Navigation language (preview)"
-                      value={choice}
-                      onChange={(e) => {
-                        language(e.target.value);
-                        preference("vd-language", e.target.value);
-                      }}
-                    >
-                      <option value="">Browser default</option>
-                      {Object.entries(languageNames).map(([code, name]) => (
-                        <option key={code} value={code}>
-                          {name}
-                          {code !== "en" && " · partial"}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                {path === "/" && (
                   <button
                     className="icon"
-                    aria-label={light ? "Dark theme" : "Light theme"}
-                    onClick={() => {
-                      setLight(!light);
-                      preference("vd-theme", light ? "" : "light");
-                    }}
+                    aria-label="Settings"
+                    popoverTarget="settings"
                   >
-                    {light ? <Moon size={20} /> : <Sun size={20} />}
+                    <Settings />
                   </button>
+                )}
+                <div id="settings" popover={path === "/" ? "auto" : undefined}>
+                  {path === "/" && (
+                    <>
+                      <Link href="/studio">Recording settings</Link>
+                      <Link href="/discover">Explore VocalDNA</Link>
+                    </>
+                  )}
+                  <div className="tools">
+                    <label className="language">
+                      <Languages size={18} />
+                      {locale === "hi-Latn" ? "HG" : locale.toUpperCase()}
+                      <select
+                        aria-label="Navigation language (preview)"
+                        value={choice}
+                        onChange={(e) => {
+                          language(e.target.value);
+                          preference("vd-language", e.target.value);
+                        }}
+                      >
+                        <option value="">Browser default</option>
+                        {Object.entries(languageNames).map(([code, name]) => (
+                          <option key={code} value={code}>
+                            {name}
+                            {code !== "en" && " · partial"}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      className="icon"
+                      aria-label={light ? "Dark theme" : "Light theme"}
+                      onClick={() => {
+                        setLight(!light);
+                        preference("vd-theme", light ? "" : "light");
+                      }}
+                    >
+                      {light ? <Moon size={20} /> : <Sun size={20} />}
+                    </button>
+                  </div>
                 </div>
               </header>
               {children}

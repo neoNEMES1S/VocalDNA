@@ -3,7 +3,13 @@ import { Mixer } from "./Mixer";
 import { Listening } from "./Listening";
 import Link from "next/link";
 import { useSession } from "./Session";
-export default function Review({ results = false }: { results?: boolean }) {
+export default function Review({
+  results = false,
+  home = false,
+}: {
+  results?: boolean;
+  home?: boolean;
+}) {
   const { take, save } = useSession();
   if (!take) return null;
   return (
@@ -25,7 +31,11 @@ export default function Review({ results = false }: { results?: boolean }) {
             View report
           </Link>
         )}
-        <Link className="pill muted" href="/studio" onClick={() => save(null)}>
+        <Link
+          className="pill muted"
+          href={home ? "/" : "/studio"}
+          onClick={() => save(null)}
+        >
           Retake
         </Link>
         <button onClick={() => save(null)}>Delete take</button>

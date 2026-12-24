@@ -20,6 +20,7 @@ Use your own voice in a quiet place. Stop if uncomfortable. Share only pass/fail
 | Check | iPhone Safari | Android Chrome |
 |---|---|---|
 | Open / and /studio/ over HTTPS. No initial microphone permission. | Pending | Pending |
+| Check Start recording and privacy fit without scrolling. Record a 30-second take from home and retake in place. Open Studio via the gear. | Pending | Pending |
 | Deny microphone, check the error, then allow it explicitly and retry. | Pending | Pending |
 | Choose input if available. Verify countdown and that a live level changes with sound. | Pending | Pending |
 | Test 15 and 60 seconds. Verify pause, resume, elapsed time, stop, playback, seeking and retake. | Pending | Pending |

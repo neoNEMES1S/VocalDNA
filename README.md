@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open [Discover](http://localhost:3000), choose a mode and press **Start recording**. Use localhost or HTTPS. Stay on the Studio tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving Studio during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search accepts authorized material in a tab-only songbook. The separate demo catalogue contains no music or lyrics.
+Open [VocalDNA](http://localhost:3000) and press **Start recording** for a 30-second freestyle take. The gear opens recording options, Explore, language and theme settings. Use localhost or HTTPS. Stay on the recording tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving the recorder during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search accepts authorized material in a tab-only songbook. The separate demo catalogue contains no music or lyrics.
 
 ## Device review and optional services
 

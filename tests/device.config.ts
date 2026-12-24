@@ -27,7 +27,7 @@ export default defineConfig({
       use: { browserName: "firefox" },
     },
   ],
-  grep: /capture through|authorized library|demo gate|silent stream|backing file|hidden tab/,
+  grep: /landing|capture through|authorized library|demo gate|silent stream|backing file|hidden tab/,
   use: { baseURL: "http://127.0.0.1:3156" },
   webServer: {
     stderr: "ignore",
