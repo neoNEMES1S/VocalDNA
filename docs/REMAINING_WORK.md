@@ -1,4 +1,6 @@
-# VocalDNA remaining work
+# VocalDNA planning baseline
+
+The [14-phase scorecard](PHASES.md) supersedes the original scheduling estimates below.
 
 Planning baseline · 24 December 2026 · [implementation record](IMPLEMENTATION.md) at `7ccc6c9`
 

@@ -1,4 +1,6 @@
-# Roadmap status · 24 December 2026
+# Guest MVP baseline · 24 December 2026
+
+See the [current phase scorecard](PHASES.md) for the newer phone build, account review, songbook and expanded verification.
 
 The local guest MVP is implemented. This is a review build. No public deployment, paid infrastructure, artist dataset processing, model training or beta recruitment has taken place.
 

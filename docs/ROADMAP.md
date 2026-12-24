@@ -1,6 +1,6 @@
 # Roadmap and acceptance criteria
 
-Use the [remaining work plan](REMAINING_WORK.md) for the next two weeks, beta gates, dependencies and post-beta sequence.
+Use the [14-phase scorecard](PHASES.md) for the current state and the [work breakdown](REMAINING_WORK.md) for dependencies.
 
 See [implementation status and remaining release gates](IMPLEMENTATION.md) for the current review build. The checklist below is the original acceptance baseline.
 Indicative 12 weeks for a small team, not commitment; licensing/validation may extend substantially. Solo developer with Codex should iterate smaller slices. No model or provider gates waived by deadline.

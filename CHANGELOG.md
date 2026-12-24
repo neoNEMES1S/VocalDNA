@@ -13,3 +13,8 @@
 ## Studio and localization
 - Added microphone selection, recording language labels, eight navigation language choices and manual selection of authorized lines for singing. No provider or microphone permission is needed to edit text.
 - Verified locale persistence and prompter controls with Chromium, plus line bounds and authorization with unit tests. Device QA is pending.
+
+## Private device review
+- Added the authorized local songbook, supplied timings and backing, guided range comparison, spectral analysis, two-track WAV mixer, coaching and opt-in same-device feedback.
+- Added 21 partial navigation locales, Firefox and WebKit projects, a static tester build and a phone checklist.
+- Added a separate Docker review service for account history, revocable links, migrations and queued analysis. See [status and limits](docs/PHASES.md).

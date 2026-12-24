@@ -9,7 +9,15 @@ npm ci
 npm run dev
 ```
 
-Open [Discover](http://localhost:3000), choose a mode and press **Start recording**. Use localhost or HTTPS. Stay on the Studio tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving Studio during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search offers a separate sample catalogue with no music or lyrics.
+Open [Discover](http://localhost:3000), choose a mode and press **Start recording**. Use localhost or HTTPS. Stay on the Studio tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving Studio during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search accepts authorized material in a tab-only songbook. The separate demo catalogue contains no music or lyrics.
+
+## Device review and optional services
+
+Run `npm run review:build` for the account-free package at `review-build/VocalDNA-device-review.zip`. Follow [the phone checklist](docs/DEVICE_CHECKLIST.md). Test the static export on loopback with `npx playwright test -c tests/device.config.ts`. No hosting service is provisioned.
+
+The [isolated backend](docs/STACK.md) has separate account and queue tests. Use `sh scripts/verify-stack.sh` and `sh scripts/test-accounts.sh` with Docker running. The second test uses a loopback API and restores guest mode on exit. Do not run the different build scripts simultaneously.
+
+See the [14-phase scorecard](docs/PHASES.md) for current features, review evidence and remaining dependencies.
 
 ## Current scope
 
@@ -31,7 +39,7 @@ python -m pip install -r services/requirements.txt
 python -m pytest services ml -q
 ```
 
-Playwright starts a production server on 127.0.0.1:3133 and supplies a simulated mic. See [P0 review](docs/P0_REVIEW.md), [decisions](docs/DECISIONS.md) and [changes](CHANGELOG.md). Never commit recordings or keys.
+Playwright starts a production server on 127.0.0.1:3133. Chromium uses a simulated microphone. All three engines test silent-stream recording. See [P0 review](docs/P0_REVIEW.md), [decisions](docs/DECISIONS.md) and [changes](CHANGELOG.md). Never commit recordings or keys.
 
 ## Reading order
 1. AGENTS.md — durable coding instructions.
