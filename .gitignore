@@ -21,3 +21,5 @@ __pycache__/
 *.pyc
 *.sqlite*
 *.bundle
+review-build/
+.next-review/

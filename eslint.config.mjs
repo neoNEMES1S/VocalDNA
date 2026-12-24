@@ -5,7 +5,7 @@ export default [
   ...ts,
   {
     settings: { next: { rootDir: "apps/web/" } },
-    ignores: ["**/.next/**", "**/next-env.d.ts"],
+    ignores: ["**/.next/**", "apps/web/out/**", "**/next-env.d.ts"],
   },
-  { ignores: ["**/.next/**", "**/next-env.d.ts"] },
+  { ignores: ["**/.next/**", "apps/web/out/**", "**/next-env.d.ts"] },
 ];

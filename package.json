@@ -6,6 +6,7 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "review:build":"sh scripts/review-build.sh",
     "dev": "next dev apps/web --webpack",
     "build": "next build apps/web --webpack",
     "start": "next start apps/web",

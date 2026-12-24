@@ -8,7 +8,9 @@ async function fits(page: Page) {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
-test("capture through worker, playback, report, retake", async ({ page }) => {
+test("@chromiumMic capture through worker, playback, report, retake", async ({
+  page,
+}) => {
   test.setTimeout(45000);
   const outgoing: string[] = [];
   page.on("request", (r) => {
@@ -55,6 +57,7 @@ test("capture through worker, playback, report, retake", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await fits(page);
   }
+  await expect(page.getByText("Sound spectrum")).toBeVisible();
   await expect(page.getByText("Your pitch fingerprint")).toBeVisible();
   await page.getByRole("slider", { name: /Replay from/ }).press("ArrowRight");
   await page.getByText("Play from here").click();
@@ -99,7 +102,13 @@ test("responsive layouts, themes and RTL", async ({ page }) => {
       await fits(page);
       if ([320, 768, 1440].includes(width))
         await page.screenshot({
-          path: "test-results/" + (path.slice(1) || "home") + width + ".png",
+          path:
+            "test-results/" +
+            test.info().project.name +
+            "-" +
+            (path.slice(1) || "home") +
+            width +
+            ".png",
           fullPage: true,
         });
     }
@@ -112,7 +121,9 @@ test("responsive layouts, themes and RTL", async ({ page }) => {
     }
     await page.getByLabel("Navigation language").selectOption("en");
     if (path === "/studio")
-      await page.screenshot({ path: "test-results/light.png" });
+      await page.screenshot({
+        path: "test-results/" + test.info().project.name + "-light.png",
+      });
     await page.getByLabel("Dark theme").click();
   }
 });
@@ -168,7 +179,7 @@ test("mic denial, no mic and unsupported browser", async ({ page }) => {
     "support",
   );
 });
-test("reduced motion, release on navigation", async ({ page }) => {
+test("@chromiumMic reduced motion, release on navigation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/studio");
   await page.evaluate(() => {
@@ -193,7 +204,7 @@ test("reduced motion, release on navigation", async ({ page }) => {
     false,
   );
 });
-test("cancel pending permission, then release late tracks", async ({
+test("@chromiumMic cancel pending permission, then release late tracks", async ({
   page,
 }) => {
   await page.goto("/studio");
@@ -216,7 +227,9 @@ test("cancel pending permission, then release late tracks", async ({
     .toBe(false);
   await expect(page.getByText("Start recording")).toBeVisible();
 });
-test("hidden tab interruption and short preview deletion", async ({ page }) => {
+test("@chromiumMic hidden tab interruption and short preview deletion", async ({
+  page,
+}) => {
   await page.goto("/studio");
   await page.getByText("Start recording").click();
   await expect(page.getByRole("status")).toHaveText("Get ready");
@@ -240,7 +253,7 @@ test("hidden tab interruption and short preview deletion", async ({ page }) => {
   await page.getByText("Delete take").click();
   await expect(page.locator("audio")).toHaveCount(0);
 });
-test("manual language and authorized prompter remain independent", async ({
+test("@chromiumMic manual language and authorized prompter remain independent", async ({
   page,
 }) => {
   await page.goto("/studio");
@@ -276,13 +289,35 @@ test("privacy headers, navigation locales and small screens", async ({
     "frame-ancestors 'none'",
   );
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const lang of ["en", "hi", "hi-Latn", "pa", "ur", "ta", "te", "bn"]) {
+  for (const lang of [
+    "en",
+    "hi",
+    "hi-Latn",
+    "pa",
+    "ur",
+    "ta",
+    "te",
+    "bn",
+    "mr",
+    "gu",
+    "ml",
+    "kn",
+    "es",
+    "ko",
+    "ja",
+    "ar",
+    "fr",
+    "zh",
+    "pt",
+    "de",
+    "it",
+  ]) {
     await page.getByLabel("Navigation language").selectOption(lang);
     await expect(page.locator("nav")).toHaveAttribute("lang", lang);
     await fits(page);
   }
 });
-test("guided range selection sets the short exercise and cancels", async ({
+test("@chromiumMic guided range selection sets the short exercise and cancels", async ({
   page,
 }) => {
   await page.goto("/studio");
@@ -292,4 +327,148 @@ test("guided range selection sets the short exercise and cancels", async ({
   await page.getByText("Start recording").click();
   await expect(page.getByText("Sing a song · 15s")).toBeVisible();
   await page.getByText("Cancel").click();
+});
+
+// Exercise each browser's own encoder and decoder without opening a hardware mic.
+test("silent stream round trip and revoke", async ({ page }) => {
+  await page.goto("/studio");
+  await page.evaluate(() => {
+    const button = document.createElement("button");
+    button.textContent = "Initialize silent fixture";
+    document.body.prepend(button);
+    button.onclick = async () => {
+      const ctx = new AudioContext();
+      const dest = ctx.createMediaStreamDestination();
+      const silence = ctx.createConstantSource();
+      silence.offset.value = 0;
+      silence.connect(dest);
+      silence.start();
+      await ctx.resume();
+      Object.assign(window, { silent: dest.stream, fixture: ctx });
+      navigator.mediaDevices.getUserMedia = async () => dest.stream;
+      button.remove();
+    };
+  });
+  await page.getByText("Initialize silent fixture").click();
+  await page.waitForFunction(() => !!Reflect.get(window, "fixture"), null, {
+    timeout: 5000,
+  });
+  await page.getByText("Start recording").click();
+  await expect(page.getByRole("status")).toHaveText("Recording", {
+    timeout: 8000,
+  });
+  await page.waitForTimeout(1500);
+  await page.getByText("Stop recording").click();
+  await expect(page.getByText("Record for at least 15 seconds.")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "silent").active)).toBe(
+    false,
+  );
+  const url = await page.locator("audio").evaluate((a) => a.src);
+  await page.getByText("Delete take").click();
+  await expect
+    .poll(() =>
+      page.evaluate(async (u) => {
+        try {
+          await fetch(u);
+          return false;
+        } catch {
+          return true;
+        }
+      }, url),
+    )
+    .toBe(true);
+});
+
+test("@chromiumMic cancel during decode never resurrects a take", async ({
+  page,
+}) => {
+  await page.goto("/studio");
+  await page.evaluate(() => {
+    const decode = OfflineAudioContext.prototype.decodeAudioData;
+    OfflineAudioContext.prototype.decodeAudioData = async function (input) {
+      await new Promise((resolve) =>
+        Object.assign(window, { releaseDecode: resolve }),
+      );
+      const data = await decode.call(this, input);
+      Object.assign(window, { decoded: true });
+      return data;
+    };
+  });
+  await page.getByText("Start recording").click();
+  await expect(page.getByRole("status")).toHaveText("Recording");
+  await page.waitForTimeout(600);
+  await page.getByText("Stop recording").click();
+  await page.waitForFunction(() => !!Reflect.get(window, "releaseDecode"));
+  await page.getByText("Cancel").click();
+  await page.evaluate(() => Reflect.get(window, "releaseDecode")());
+  await page.waitForFunction(() => Reflect.get(window, "decoded"));
+  await expect(page.getByText("Start recording")).toBeVisible();
+  await expect(page.locator("audio")).toHaveCount(0);
+});
+test("authorized library, explicit sections and private removal", async ({
+  page,
+}) => {
+  await page.goto("/search");
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.getByText("Add your song").click();
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  await page.getByRole("checkbox").check();
+  await page.getByLabel("Title", { exact: true }).fill("शीर्षक");
+  await page.getByLabel("Album", { exact: true }).fill("Collection");
+  await page.getByLabel("Length in seconds without audio").fill("65");
+  await page.getByLabel("Timed lines").fill("[00:20] One\n[00:22] Two");
+  await page.getByLabel("Sections in seconds").fill("20-55 Hook");
+  await fits(page);
+  await page.getByText("Add to songbook").click();
+  await page.getByLabel("Search songbook").fill("collection");
+  await page.getByRole("link", { name: "Practice", exact: true }).click();
+  await page.getByRole("button", { name: "Hook", exact: true }).click();
+  await expect(page.getByText(/20–55 s/)).toBeVisible();
+  await fits(page);
+  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: /Remove शीर्षक/ }).click();
+  await expect(page.getByLabel("Search songbook")).toHaveCount(0);
+});
+
+test("@chromiumMic backing file follows supplied cues and pauses", async ({
+  page,
+}) => {
+  // Silent PCM container exercises file decoding only. No song recording in the tests.
+  const wav = Buffer.alloc(44 + 16000 * 2 * 20);
+  wav.write("RIFF");
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(16000, 24);
+  wav.writeUInt32LE(32000, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(wav.length - 44, 40);
+  await page.goto("/search");
+  await page.getByText("Add your song").click();
+  await page.getByRole("checkbox").check();
+  await page.getByLabel("Title", { exact: true }).fill("Silence test");
+  await page
+    .getByLabel("Optional backing audio")
+    .setInputFiles({ name: "silent.wav", mimeType: "audio/wav", buffer: wav });
+  await page
+    .getByLabel("Timed lines")
+    .fill("[00:00] First\n[00:01] Second\n[00:03] Third");
+  await page.getByText("Add to songbook").click();
+  await page.getByRole("link", { name: "Practice", exact: true }).click();
+  await page.getByRole("checkbox", { name: /Play my backing/ }).check();
+  await page.getByText("Start recording").click();
+  await expect(page.locator(".prompter [aria-live]")).toHaveText("Second", {
+    timeout: 8000,
+  });
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.waitForTimeout(2100);
+  await expect(page.locator(".prompter [aria-live]")).toHaveText("Second");
+  await page.getByText("Resume", { exact: true }).click();
+  await expect(page.locator(".prompter [aria-live]")).toHaveText("Third");
+  await page.getByText("Stop recording").click();
+  await expect(page.locator("audio")).toBeVisible();
 });

@@ -23,7 +23,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run test:e2e
 npm audit
 # In a Python 3.11 virtual environment
