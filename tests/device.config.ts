@@ -27,9 +27,10 @@ export default defineConfig({
       use: { browserName: "firefox" },
     },
   ],
-  grep: /capture through|authorized library|demo gate|silent stream|backing file/,
+  grep: /capture through|authorized library|demo gate|silent stream|backing file|hidden tab/,
   use: { baseURL: "http://127.0.0.1:3156" },
   webServer: {
+    stderr: "ignore",
     command:
       "python3 -m http.server 3156 --bind 127.0.0.1 --directory ../apps/web/out",
     url: "http://127.0.0.1:3156",

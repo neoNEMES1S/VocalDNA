@@ -83,6 +83,10 @@ test("@chromiumMic capture through worker, playback, report, retake", async ({
   await page.getByRole("slider", { name: /Treble/ }).press("ArrowLeft");
   await expect(page.getByText(/Treble · -1/)).toBeVisible();
   await page.getByText("Reset playback").click();
+  await page.getByText("Practise a steady note").click();
+  await expect(
+    page.getByText(/Stop if uncomfortable. Pitch shifts/),
+  ).toBeVisible();
   await page.getByText("Save summary in tab").click();
   await expect(page.getByText("Summary saved")).toBeDisabled();
   await page.getByRole("link", { name: "Retake" }).click();
@@ -250,6 +254,38 @@ test("@chromiumMic hidden tab interruption and short preview deletion", async ({
   await page.waitForTimeout(900);
   await page.getByText("Stop recording").click();
   await expect(page.getByText("Record for at least 15 seconds.")).toBeVisible();
+  await page.getByText("Mix & export audio").click();
+  await page
+    .getByRole("slider", { name: /Room reflections/ })
+    .press("ArrowRight");
+  await page.getByText("Render preview").click();
+  await expect(page.getByLabel("Edited audio preview")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByText("Download audio · WAV").click();
+  const { readFile } = await import("node:fs/promises");
+  const bytes = await readFile(await (await download).path());
+  expect(bytes.subarray(0, 4).toString()).toBe("RIFF");
+  expect(bytes.length).toBeGreaterThan(44);
+  await page.getByText("Reset mix").click();
+  await expect(page.getByLabel("Edited audio preview")).toHaveCount(0);
+  await page.getByText("Listen together").click();
+  await page
+    .getByRole("combobox", { name: "My intended delivery" })
+    .selectOption("Calm");
+  await expect(page.getByText("Hand to listener")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /let this listener/ }).check();
+  await page.getByText("Hand to listener").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("audio")).toHaveCount(0);
+  await dialog.getByRole("checkbox").check();
+  await dialog
+    .getByRole("combobox", { name: "Delivery" })
+    .selectOption("Unsure");
+  await dialog.getByRole("combobox", { name: "Energy" }).selectOption("2");
+  await dialog.getByText("Show my response").click();
+  await expect(page.getByText(/They heard Unsure/)).toBeVisible();
+  await page.getByText("Withdraw & erase response").click();
+  await expect(page.getByText(/They heard Unsure/)).toHaveCount(0);
   await page.getByText("Delete take").click();
   await expect(page.locator("audio")).toHaveCount(0);
 });
@@ -364,6 +400,38 @@ test("silent stream round trip and revoke", async ({ page }) => {
     false,
   );
   const url = await page.locator("audio").evaluate((a) => a.src);
+  await page.getByText("Mix & export audio").click();
+  await page
+    .getByRole("slider", { name: /Room reflections/ })
+    .press("ArrowRight");
+  await page.getByText("Render preview").click();
+  await expect(page.getByLabel("Edited audio preview")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByText("Download audio · WAV").click();
+  const { readFile } = await import("node:fs/promises");
+  const bytes = await readFile(await (await download).path());
+  expect(bytes.subarray(0, 4).toString()).toBe("RIFF");
+  expect(bytes.length).toBeGreaterThan(44);
+  await page.getByText("Reset mix").click();
+  await expect(page.getByLabel("Edited audio preview")).toHaveCount(0);
+  await page.getByText("Listen together").click();
+  await page
+    .getByRole("combobox", { name: "My intended delivery" })
+    .selectOption("Calm");
+  await expect(page.getByText("Hand to listener")).toBeDisabled();
+  await page.getByRole("checkbox", { name: /let this listener/ }).check();
+  await page.getByText("Hand to listener").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("audio")).toHaveCount(0);
+  await dialog.getByRole("checkbox").check();
+  await dialog
+    .getByRole("combobox", { name: "Delivery" })
+    .selectOption("Unsure");
+  await dialog.getByRole("combobox", { name: "Energy" }).selectOption("2");
+  await dialog.getByText("Show my response").click();
+  await expect(page.getByText(/They heard Unsure/)).toBeVisible();
+  await page.getByText("Withdraw & erase response").click();
+  await expect(page.getByText(/They heard Unsure/)).toHaveCount(0);
   await page.getByText("Delete take").click();
   await expect
     .poll(() =>

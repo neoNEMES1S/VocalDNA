@@ -26,3 +26,9 @@ test("fingerprint is deterministic and preserves sustained silence", () => {
   );
   assert.deepEqual(bands({ ...report, stats: null }), []);
 });
+import { steadyWindow } from "../apps/web/audio/insights.ts";
+test("sustained note spread excludes gaps and requires coverage", () => {
+  assert.deepEqual(steadyWindow(frames, 0), { median: 220, cents: 0 });
+  assert.equal(steadyWindow(frames, 6.5).cents, 1200);
+  assert.equal(steadyWindow(frames.slice(0, 74), 0), null);
+});

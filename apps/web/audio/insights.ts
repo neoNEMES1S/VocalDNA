@@ -52,3 +52,14 @@ export function bands(report: Report) {
     );
   });
 }
+
+export function steadyWindow(frames: Report["frames"], start: number) {
+  const valid = frames
+    .flatMap((f) =>
+      f.time >= start && f.time < start + 2 && f.hz !== null ? [f.hz] : [],
+    )
+    .sort((a, b) => a - b);
+  if (valid.length < 75) return null;
+  const q = (p: number) => valid[Math.round((valid.length - 1) * p)];
+  return { median: q(0.5), cents: 1200 * Math.log2(q(0.9) / q(0.1)) };
+}

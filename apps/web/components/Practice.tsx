@@ -1,4 +1,5 @@
 import { useSession } from "./Session";
+import { Coaching } from "./Coaching";
 import { modes } from "../data";
 
 export function Practice() {
@@ -9,6 +10,9 @@ export function Practice() {
   return (
     <section className="panel">
       <h2>My practice</h2>
+      {stats && take?.report && take.mode !== modes[1] && (
+        <Coaching report={take.report} />
+      )}
       {take && stats && (
         <>
           <p>

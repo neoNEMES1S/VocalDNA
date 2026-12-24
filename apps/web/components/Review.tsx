@@ -1,4 +1,6 @@
 import { Playback } from "./Playback";
+import { Mixer } from "./Mixer";
+import { Listening } from "./Listening";
 import Link from "next/link";
 import { useSession } from "./Session";
 export default function Review({ results = false }: { results?: boolean }) {
@@ -12,6 +14,8 @@ export default function Review({ results = false }: { results?: boolean }) {
         Private to this tab
       </p>
       <Playback key={take.id} url={take.url} />
+      <Mixer key={"mix" + take.id} url={take.url} />
+      <Listening key={"listening" + take.id} url={take.url} />
       {(take.error || take.report?.quality) && (
         <p role="status">{take.error || take.report?.quality}</p>
       )}
