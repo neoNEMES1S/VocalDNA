@@ -11,6 +11,10 @@ npm run dev
 
 Open [VocalDNA](http://localhost:3000) and press **Start recording** for a 30-second freestyle take. The gear opens recording options, Explore, language and theme settings. Use localhost or HTTPS. Stay on the recording tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving the recorder during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search accepts authorized material in a tab-only songbook. The separate demo catalogue contains no music or lyrics.
 
+## Sing with on-screen lyrics
+
+Select **+ Add lyrics** on the home recorder. Paste original or authorized words, one line per row, confirm permission and choose **Show lyrics**. Use Previous and Next for plain text. For auto-scroll, prefix each line with its increasing time within the clip, such as `[00:05]`. The timer follows recording and pauses with it. The home recorder keeps words for retakes until you clear them, leave the page or reload. There is no online lyrics lookup.
+
 ## Device review and optional services
 
 Run `npm run review:build` for the account-free package at `review-build/VocalDNA-device-review.zip`. Follow [the phone checklist](docs/DEVICE_CHECKLIST.md). Test the static export on loopback with `npx playwright test -c tests/device.config.ts`. No hosting service is provisioned.

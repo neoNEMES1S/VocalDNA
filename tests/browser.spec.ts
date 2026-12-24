@@ -130,6 +130,40 @@ test("@chromiumMic landing records and retakes in place", async ({ page }) => {
   await expect(page.getByText("Start recording")).toBeVisible();
   await expect(page).toHaveURL("/");
 });
+test("@chromiumMic landing lyrics preview, manual and timed lines", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByText("+ Add lyrics").click();
+  await page.getByLabel("Lyrics", { exact: true }).fill("First\nSecond");
+  await page.getByText("Show lyrics").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("checkbox").check();
+  await page.getByText("Show lyrics").click();
+  const current = page.locator(".prompter [aria-live]");
+  await page.getByText("Next", { exact: true }).click();
+  await expect(current).toHaveText("Second");
+  await page.getByText("Edit lyrics").click();
+  await page
+    .getByLabel("Lyrics", { exact: true })
+    .fill("[00:00] First\n[00:31] Second");
+  await page.getByText("Show lyrics").click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+  await page
+    .getByLabel("Lyrics", { exact: true })
+    .fill("[00:00] First\n[00:01] Second");
+  await page.getByText("Show lyrics").click();
+  await expect(current).toHaveText("First");
+  await page.getByText("Start recording").click();
+  await expect(current).toHaveText("Second", { timeout: 8500 });
+  await expect(page.getByText("Stop recording")).toBeInViewport({ ratio: 1 });
+  await page.getByText("Stop recording").click();
+  await page.getByText("Retake").click();
+  await page.getByText("Edit lyrics").click();
+  await page.getByText("Clear lyrics").click();
+  await expect(current).toHaveCount(0);
+});
 test("responsive layouts, themes and RTL", async ({ page }) => {
   test.setTimeout(60000);
   for (const path of paths) {

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Recorder-first home
+- Added local lyric previews, adjustable text, manual line changes and optional timestamp sync on home.
 - Start a private freestyle take directly on the home page. The gear opens settings and links to Studio and Discover.
 
 ## 2026-12-24 · Guest MVP

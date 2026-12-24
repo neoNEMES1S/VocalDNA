@@ -1154,6 +1154,69 @@ fieldset.settings input:not([type="checkbox"]) {
 .quick .start-now:hover {
   transform: rotate(-2deg) scale(1.03);
 }
+.lyrics-link {
+  color: var(--accent);
+  font-weight: 700;
+  min-height: 44px;
+}
+.song-dialog {
+  margin: auto;
+  background: var(--bg);
+  color: var(--fg);
+  width: min(92vw, 510px);
+  max-height: 90svh;
+  border-radius: 22px;
+  border: 1px solid var(--accent);
+  text-align: start;
+  padding: 12px;
+}
+.song-dialog::backdrop {
+  background: #080616bd;
+}
+.song-dialog textarea {
+  margin-block: 14px;
+}
+.song-dialog label,
+.quick .prompter label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  justify-content: center;
+}
+.quick .sing-title {
+  font-size: clamp(24px, 4vw, 38px);
+}
+.quick .prompter {
+  background: transparent;
+  padding: 0;
+}
+.quick .prompter [aria-live] {
+  color: var(--accent);
+  font-weight: 800;
+  margin-top: 8px;
+  line-height: 1.25;
+  max-height: 25svh;
+  overflow: auto;
+}
+.quick .prompter p {
+  max-height: 3em;
+  overflow: hidden;
+}
+.quick .prompter .actions {
+  gap: 6px;
+}
+.quick .prompter button {
+  padding-inline: 10px;
+}
+@media (max-height: 650px) {
+  .quick:has(.lyrics-link) .quick-art {
+    width: 23svh;
+  }
+  .quick .prompter p:first-of-type {
+    display: none;
+  }
+}
 .quick-review {
   max-width: 660px;
   margin: auto;

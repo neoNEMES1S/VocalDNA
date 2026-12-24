@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Segment } from "../components/Segment";
 
+import { parseCues, type Cue } from "../library";
 import { Orbit } from "./Art";
 import { Mic, Square, LockKeyhole } from "lucide-react";
 import { Capture, type Phase } from "../audio/capture";
@@ -14,6 +15,13 @@ import { LyricsEditor, Prompter } from "../components/Prompter";
 import Visualizer from "../components/Visualizer";
 
 export default function Recorder({ quick = false }: { quick?: boolean }) {
+  const editor = useRef<HTMLDialogElement>(null);
+  const [lyrics, setLyrics] = useState<{
+    text: string;
+    lines: string[];
+    cues?: Cue[];
+  } | null>(null);
+  const [invalid, explain] = useState("");
   const session = useSession();
   const { choose, prompt, take, save } = session;
   const selection = quick ? null : session.selection;
@@ -100,28 +108,49 @@ export default function Recorder({ quick = false }: { quick?: boolean }) {
           </div>
         ) : (
           <>
-            <h1>
-              Discover your <span>voice.</span>
-            </h1>
-            <p className="intro">
-              Sing or hum for 30s to see your pitch and range.
-            </p>
-            {ready ? (
-              <div className="quick-art">
-                <Orbit mini />
-              </div>
-            ) : (
-              <div className="studio">
-                <Visualizer
-                  seconds={seconds}
-                  status={status}
-                  node={
-                    status === "Recording" || status === "Get ready"
-                      ? node
-                      : null
-                  }
+            {lyrics ? (
+              <>
+                <h1 className="sing-title">
+                  {ready ? (
+                    "Ready to sing?"
+                  ) : (
+                    <>
+                      <span role="status">{status}</span> · {seconds}s
+                    </>
+                  )}
+                </h1>
+                <Prompter
+                  key={lyrics.text}
+                  lines={lyrics.lines}
+                  cue={lyrics.cues?.findLastIndex((c) => c.time <= elapsed)}
                 />
-              </div>
+              </>
+            ) : (
+              <>
+                <h1>
+                  Discover your <span>voice.</span>
+                </h1>
+                <p className="intro">
+                  Sing or hum for 30s to see your pitch and range.
+                </p>
+                {ready ? (
+                  <div className="quick-art">
+                    <Orbit mini />
+                  </div>
+                ) : (
+                  <div className="studio">
+                    <Visualizer
+                      seconds={seconds}
+                      status={status}
+                      node={
+                        status === "Recording" || status === "Get ready"
+                          ? node
+                          : null
+                      }
+                    />
+                  </div>
+                )}
+              </>
             )}
             {error && <p role="alert">{error}</p>}
             {ready ? (
@@ -156,6 +185,107 @@ export default function Recorder({ quick = false }: { quick?: boolean }) {
               <LockKeyhole size={15} />
               Private to this tab. No uploads.
             </p>
+            {ready && (
+              <>
+                <button
+                  className="lyrics-link"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    explain("");
+                    editor.current?.showModal();
+                  }}
+                >
+                  {lyrics ? "Edit lyrics" : "+ Add lyrics"}
+                </button>
+                <dialog
+                  key={lyrics?.text ?? ""}
+                  className="song-dialog"
+                  ref={editor}
+                  aria-labelledby="lyrics-title"
+                >
+                  <form
+                    className="settings"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const text = String(
+                        new FormData(e.currentTarget).get("words") ?? "",
+                      ).trim();
+                      if (!text) return explain("Add at least one line.");
+                      try {
+                        const cues = /^\s*\[\d+:/m.test(text)
+                          ? parseCues(text, duration)
+                          : undefined;
+                        setLyrics({
+                          text,
+                          cues,
+                          lines: cues
+                            ? cues.map((c) => c.text)
+                            : text
+                                .split(/\r?\n/)
+                                .map((l) => l.trim())
+                                .filter(Boolean),
+                        });
+                        editor.current?.close();
+                      } catch {
+                        explain(
+                          "Use increasing [mm:ss] times on every line, starting at 00:00 or later and below 00:30.",
+                        );
+                      }
+                    }}
+                  >
+                    <div className="heading">
+                      <h2 id="lyrics-title">On-screen lyrics</h2>
+                      <button
+                        type="button"
+                        className="icon"
+                        aria-label="Close"
+                        onClick={() => editor.current?.close()}
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <p>
+                      Paste one line per row. For auto-scroll, start each line
+                      with its time in the 30-second clip, like [00:05].
+                    </p>
+                    <textarea
+                      name="words"
+                      dir="auto"
+                      aria-label="Lyrics"
+                      placeholder="Paste your lyrics here"
+                      defaultValue={lyrics?.text}
+                      required
+                      maxLength={5000}
+                    />
+                    <label>
+                      <input
+                        type="checkbox"
+                        required
+                        defaultChecked={!!lyrics}
+                      />{" "}
+                      I wrote these lyrics or have permission to use them.
+                    </label>
+                    {invalid && <p role="alert">{invalid}</p>}
+                    <div className="actions">
+                      <button className="pill" type="submit">
+                        Show lyrics
+                      </button>
+                      {lyrics && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLyrics(null);
+                            editor.current?.close();
+                          }}
+                        >
+                          Clear lyrics
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                </dialog>
+              </>
+            )}
           </>
         )}
       </section>
