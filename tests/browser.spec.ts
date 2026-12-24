@@ -559,6 +559,14 @@ test("authorized library, explicit sections and private removal", async ({
   await page.getByLabel("Sections in seconds").fill("20-55 Hook");
   await fits(page);
   await page.getByText("Add to songbook").click();
+  await page.getByRole("link", { name: "VocalDNA", exact: true }).click();
+  await page.getByLabel("Search songs for lyrics").click();
+  await page.getByLabel("Song name").fill("शीर्षक");
+  await page.getByLabel("Song name").press("Enter");
+  await expect(page.locator(".prompter [aria-live]")).toHaveText("One");
+  await expect(page.locator(".prompter")).toContainText("Two");
+  await page.getByLabel("Search songs for lyrics").click();
+  await page.getByRole("link", { name: "Manage songbook" }).click();
   await page.getByLabel("Search songbook").fill("collection");
   await page.getByRole("link", { name: "Practice", exact: true }).click();
   await page.getByRole("button", { name: "Hook", exact: true }).click();

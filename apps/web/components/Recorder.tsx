@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Segment } from "../components/Segment";
 
 import { parseCues, type Cue } from "../library";
+import SongSearch from "./SongSearch";
 import { Orbit } from "./Art";
 import { Mic, Square, LockKeyhole } from "lucide-react";
 import { Capture, type Phase } from "../audio/capture";
@@ -20,6 +21,7 @@ export default function Recorder({ quick = false }: { quick?: boolean }) {
     text: string;
     lines: string[];
     cues?: Cue[];
+    title?: string;
   } | null>(null);
   const [invalid, explain] = useState("");
   const session = useSession();
@@ -112,7 +114,7 @@ export default function Recorder({ quick = false }: { quick?: boolean }) {
               <>
                 <h1 className="sing-title">
                   {ready ? (
-                    "Ready to sing?"
+                    lyrics.title || "Ready to sing?"
                   ) : (
                     <>
                       <span role="status">{status}</span> · {seconds}s
@@ -187,6 +189,31 @@ export default function Recorder({ quick = false }: { quick?: boolean }) {
             </p>
             {ready && (
               <>
+                <SongSearch
+                  load={(song) => {
+                    const start = Math.round(song.cues[0].time * 1000);
+                    const cues = song.cues
+                      .map((c) => ({
+                        ...c,
+                        time: (Math.round(c.time * 1000) - start) / 1000,
+                      }))
+                      .filter((c) => c.time < 30);
+                    setLyrics({
+                      title: song.title,
+                      cues,
+                      lines: cues.map((c) => c.text),
+                      text: cues
+                        .map(
+                          (c) =>
+                            "[00:" +
+                            c.time.toFixed(3).padStart(6, "0") +
+                            "] " +
+                            c.text,
+                        )
+                        .join("\n"),
+                    });
+                  }}
+                />
                 <button
                   className="lyrics-link"
                   aria-haspopup="dialog"

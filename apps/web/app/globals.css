@@ -1154,6 +1154,75 @@ fieldset.settings input:not([type="checkbox"]) {
 .quick .start-now:hover {
   transform: rotate(-2deg) scale(1.03);
 }
+.song-toggle {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+}
+#song-search {
+  margin: auto;
+  width: min(92vw, 460px);
+  max-height: 75svh;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--accent);
+  border-radius: 24px;
+  box-shadow: 0 12px 60px #0007;
+}
+#song-search::backdrop {
+  background: #09051899;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #song-search:popover-open {
+    animation: expand-search 0.2s ease-out;
+  }
+}
+@keyframes expand-search {
+  from {
+    transform: scaleX(0.65);
+    opacity: 0;
+  }
+}
+#song-search form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline-start: 14px;
+  border-radius: 40px;
+  background: var(--raised);
+}
+#song-search input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+#song-search button,
+#song-search a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+}
+#song-search a {
+  color: var(--accent);
+  font-weight: bold;
+}
+.song-result {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.song-result:hover {
+  background: var(--raised);
+  border-radius: 12px;
+}
+.quick .sing-title {
+  overflow-wrap: anywhere;
+}
 .lyrics-link {
   color: var(--accent);
   font-weight: 700;
