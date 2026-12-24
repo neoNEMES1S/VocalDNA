@@ -44,7 +44,7 @@ function preference(key: string, value?: string) {
   }
 }
 export default function Shell({ children }: { children: React.ReactNode }) {
-  const path = usePathname().replace(/\/$/, "") || "/";
+  const path = usePathname()?.replace(/\/$/, "") || "/";
   const [locale, setLocale] = useState<Locale>("en");
   const [choice, setChoice] = useState("");
   const [light, setLight] = useState(false);

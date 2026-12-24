@@ -18,6 +18,12 @@ const config = {
   devIndicators: false,
   poweredByHeader: false,
   env: {
+    NEXT_PUBLIC_MB:
+      !review &&
+      (process.env.VD_MUSICBRAINZ ??
+        (process.env.NODE_ENV === "development" ? "1" : "0")) === "1"
+        ? "enabled"
+        : "disabled",
     NEXT_PUBLIC_ACCOUNTS: accounts ? "enabled" : "disabled",
     NEXT_PUBLIC_PALETTE: JSON.stringify(tokens.color),
   },
