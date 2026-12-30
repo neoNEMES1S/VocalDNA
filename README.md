@@ -1,43 +1,130 @@
-# VocalDNA
-**Find the artist within your voice.** Local-first voice explorer. The guest MVP runs in the browser and needs no account, API keys or backend.
+<div align="center">
 
-## Start on your Mac
-Use Node 22.18+ and npm from the repository root. Development was tested with Node 24.14 and npm 11.9.
+# VocalDNA
+
+**Sing a line. See your pitch. Hear it back.**
+
+A browser-based voice practice studio. Start with a 30-second take, follow your own lyrics, and explore the sound of your voice.
+
+[![Node 22.18 or newer](https://img.shields.io/badge/Node-22.18%2B-bba5f5?style=flat-square)](#quick-start)
+[![Guest mode runs locally](https://img.shields.io/badge/Guest_mode-local_audio-9bdfc5?style=flat-square)](#where-your-data-goes)
+[![Project status prototype](https://img.shields.io/badge/Status-prototype-f2b5d4?style=flat-square)](docs/PHASES.md)
+
+[Run locally](#quick-start) · [Try a practice session](#try-a-practice-session) · [Privacy](#where-your-data-goes) · [Developer guide](#developer-guide)
+
+<a href="#quick-start"><img src="docs/showcase/home.png" width="30%" alt="Home recorder with a pink Start recording button under a circular waveform"></a>
+<a href="#try-a-practice-session"><img src="docs/showcase/sing.png" width="30%" alt="Live prompter with the current lyric highlighted and pause and stop controls"></a>
+<a href="docs/showcase/wide.png"><img src="docs/showcase/report.png" width="30%" alt="Mobile acoustic report for a simulated microphone take"></a>
+
+*Select a screen to get started, try the lyric prompter, or open the desktop charts.*<br>
+*Captured in the app with a simulated microphone. The measurements describe a test signal.*
+
+</div>
+
+## Quick start
+
+Install [Node.js](https://nodejs.org/) 22.18 or newer and Git. The guest recorder needs no account, API keys, Docker, or Python.
 
 ```sh
+git clone https://github.com/neoNEMES1S/VocalDNA.git
+cd VocalDNA
 npm ci
 npm run dev
 ```
 
-Open [VocalDNA](http://localhost:3000) and press **Start recording** for a 30-second freestyle take. The gear opens recording options, Explore, language and theme settings. Use localhost or HTTPS. Stay on the recording tab during capture. After 15–60 seconds, review the clip and open **View report**. Shorter clips support playback. Leaving the recorder during capture cancels it. A completed take survives internal navigation until retake, deletion, reload or tab closure. Only theme and navigation language choices persist. Search accepts authorized material in a tab-only songbook. The separate demo catalogue contains no music or lyrics.
+Open [localhost:3000](http://localhost:3000), choose **Start recording**, and allow microphone access. After the three-second countdown, sing or hum comfortably. Stay on the tab. Record for at least 15 seconds to get a report. Shorter takes still support playback.
 
-## Find a recording
+> [!TIP]
+> The gear opens Studio, language and theme settings. Use localhost on your computer or trusted HTTPS on a phone. [Phone setup and checklist](docs/DEVICE_CHECKLIST.md)
 
-On the home page, open the magnifying glass. Search the songbook locally or check **Send search text to MusicBrainz** to search real titles and artists. The latter is an opt-in [non-commercial metadata lookup](https://musicbrainz.org/doc/MusicBrainz_API/FAQ). Select a version, then use **+ Add lyrics** to supply authorized words. Reopening the same MusicBrainz recording during this home-page visit restores its words. Different versions remain separate. Clear them in **Edit lyrics** or leave the page.
+## Try a practice session
 
-The server adapter is available in `npm run dev`. Set `VD_MUSICBRAINZ=0` before starting to disable it. A private, non-commercial server build can opt in with `VD_MUSICBRAINZ=1 npm run build`. Regular production and static phone builds disable online lookup. No API key is required. This feature does not supply streaming audio, lyrics, melody references or singing-language inference.
+Expand a guide below. Each exercise works without a music subscription.
 
-## Sing with on-screen lyrics
+<details>
+<summary><strong>01 · Follow a lyric, one line at a time</strong></summary>
 
-Use the magnifying glass next to **+ Add lyrics** to search your tab’s songbook. Select a song or press Enter on a single match to load 30 seconds of timed lyrics starting at its first line. **Manage songbook** lets you add authorized songs.
+Choose **+ Add lyrics**. Try these original practice lines or use words you have permission to display. Copy the block, confirm permission and select **Show lyrics**.
 
-Select **+ Add lyrics** on the home recorder. Paste original or authorized words, one line per row, confirm permission and choose **Show lyrics**. Use Previous and Next for plain text. For auto-scroll, prefix each line with its increasing time within the clip, such as `[00:05]`. The timer follows recording and pauses with it. The home recorder keeps words for retakes until you clear them, leave the page or reload. Expand **Choose lines or section** to change the duration, select lines or use your own timed sections. Adjust lyric offset to shift the highlighted line. The recorder uses supplied timestamps only. No third-party lyrics are downloaded.
+```text
+[00:00] The rain has gone
+[00:04] I hear the city waking
+[00:08] A window fills with gold
+[00:12] The morning finds its feet
+```
 
-## Device review and optional services
+Open **Choose lines or section** and select 15 seconds. Start recording. Pause once and watch the words pause with you. Adjust the offset before your next take if the words appear too early or late.
+
+Plain text works too. Use **Previous** and **Next** to follow your own pace.
+
+</details>
+
+<details>
+<summary><strong>02 · Find a song and rehearse a section</strong></summary>
+
+Open the magnifying glass. **Manage songbook** adds authorized songs, timed lines, sections and optional backing audio to this tab. Pick a song to preview its words. Choose a section or set the first line, last line and duration.
+
+For real recording titles, opt into **Send search text to MusicBrainz** in development. Search by title or artist and choose the right version. MusicBrainz supplies metadata only. Add your own authorized lyrics once and the same recording will reopen them during this visit to the recorder. **Edit lyrics** lets you clear them.
+
+</details>
+
+<details>
+<summary><strong>03 · Read the pitch chart and replay a moment</strong></summary>
+
+Choose **View report** after a take. Move the replay slider to an interesting change and choose **Play from here**. Gaps indicate frames where the app could not estimate pitch reliably. Try another take in a quieter room if you see many gaps.
+
+[![Desktop pitch and spectrum charts from a simulated microphone](docs/showcase/wide.png)](docs/showcase/wide.png)
+
+Export a pitch card as a PNG or save a practice summary for this tab. The observed range describes the clip. It cannot establish your full singing range, identity, health, or ability.
+
+</details>
+
+## Where your data goes
+
+```mermaid
+flowchart LR
+  subgraph Browser["Guest session in your browser"]
+    A["Microphone"] --> B["Local take"]
+    B --> C["Playback"]
+    B --> D["Pitch and spectrum"]
+    D --> E["Report"]
+    L["Your lyrics"] --> P["On-screen prompts"]
+  end
+  E -->|You choose| F["PNG download"]
+  Q["Search text"] -.->|Opt in| G["Next.js search API"]
+  G --> H["MusicBrainz metadata"]
+  style B fill:#f2b5d4,color:#191627
+  style E fill:#bba5f5,color:#191627
+  style P fill:#9bdfc5,color:#191627
+```
+
+- Recording starts only after your action. Leaving the recorder during capture cancels it. A completed take stays in memory until retake, deletion, reload or tab closure.
+- The guest analysis runs in the browser. The search adapter receives search text only. It keeps up to 64 entries in server memory, reusable for five minutes. [Privacy details](docs/PRIVACY.md)
+- The bundled demo catalogue contains illustrative titles. There is no automatic download of commercial lyrics, streaming audio or artist reference recordings.
+
+## Developer guide
+
+<details>
+<summary><strong>Application structure and optional services</strong></summary>
+
+| Area | Implementation | Explore |
+| --- | --- | --- |
+| Recorder and prompter | Next.js, React, TypeScript, Canvas | [Components](apps/web/components) |
+| Local measurements | Web Audio, workers, pitch and spectrum analysis | [Audio code](apps/web/audio) |
+| Recording search | Opt-in MusicBrainz adapter | [API contract](docs/API_SPECIFICATION.md) |
+| Optional services | FastAPI, PostgreSQL, pgvector, Redis, Celery | [Stack guide](docs/STACK.md) |
+
+The server adapter is available in `npm run dev`. Set `VD_MUSICBRAINZ=0` before starting to disable it. A private, non-commercial server build can opt in with `VD_MUSICBRAINZ=1 npm run build`. Regular production and static phone builds disable online lookup. No API key is required. This feature does not supply streaming audio, lyrics, melody references or singing-language inference. See [MusicBrainz usage terms](https://musicbrainz.org/doc/MusicBrainz_API/FAQ) before deployment.
 
 Run `npm run review:build` for the account-free package at `review-build/VocalDNA-device-review.zip`. Follow [the phone checklist](docs/DEVICE_CHECKLIST.md). Test the static export on loopback with `npx playwright test -c tests/device.config.ts`. No hosting service is provisioned.
 
 The [isolated backend](docs/STACK.md) has separate account and queue tests. Use `sh scripts/verify-stack.sh` and `sh scripts/test-accounts.sh` with Docker running. The second test uses a loopback API and restores guest mode on exit. Do not run the different build scripts simultaneously.
 
-See the [14-phase scorecard](docs/PHASES.md) for current features, review evidence and remaining dependencies.
+</details>
 
-## Current scope
+<details>
+<summary><strong>Run checks and browser tests</strong></summary>
 
-See [implementation and open gates](docs/IMPLEMENTATION.md) for P0–P5, [local API](docs/LOCAL_API.md) for the separate FastAPI prototype, [evaluation](ml/README.md) for model restrictions and [operations](docs/OPERATIONS.md) for release checks. The historical P0 report records the first milestone.
-
-Use **Sing a song** for the authorized prompter or the range exercise. On a valid report you can replay moments, export a pitch card or save an in-tab practice summary. The optional playback equalizer does not change the measurements.
-
-## Verification
 ```sh
 npm run lint
 npm run typecheck
@@ -53,13 +140,12 @@ python -m pytest services ml -q
 
 Playwright starts a production server on 127.0.0.1:3133. Chromium uses a simulated microphone. All three engines test silent-stream recording. See [P0 review](docs/P0_REVIEW.md), [decisions](docs/DECISIONS.md) and [changes](CHANGELOG.md). Never commit recordings or keys.
 
-## Reading order
-1. AGENTS.md — durable coding instructions.
-2. docs/PRD.md — complete scope and experience.
-3. docs/DESIGN_SYSTEM.md + design/design-tokens.json — responsive rules, UI.
-4. design/references/ — eight custom PNGs, plus reference index.
-5. docs/ARCHITECTURE.md, ML_SPECIFICATION.md, API_SPECIFICATION.md — implementation and model contracts.
-6. docs/PRIVACY.md — consent, licensing, security.
-7. docs/ROADMAP.md — phased work and gates.
+</details>
 
-All mockup measurements, track artwork, song timing, artist examples, and scores are fictional or illustrative; no licensed music, lyrics or artist reference recordings are included. No actual AI models are trained or validated by this package. Provider availability, terms, costs and model capabilities must be verified before integration. Product/stack choices are proposals subject to review. Design takes inspiration from music discovery products without replicating their interfaces.
+### Project map
+
+[Feature scorecard](docs/PHASES.md) · [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Evaluation](ml/README.md) · [Release checks](docs/OPERATIONS.md) · [Roadmap](docs/ROADMAP.md)
+
+The [design references](design/references) show early concepts. Their example scores, artwork and artist matches are illustrative. No trained artist-matching model is included.
+
+**Reporting an issue?** Include your browser, device and steps to reproduce. Leave out voice recordings, private lyrics, tokens and identifying screenshots.
